@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Génère index.html (rapport de duel USC vs prochain adversaire, format FDME)."""
-import json, os, re, datetime
+import json, os, re, datetime, random
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DD = os.path.join(HERE, 'data')
@@ -427,32 +427,117 @@ def resline(res, s_me, s_adv, name, name_cls, lieu, meta, ecart):
 h2h_list = [it for it in usc_hist if it['dp'][2] is not None and it['dp'][3] is not None
             and not nd(it['r']) and ADV_RE.search(it['dp'][1] or '')]
 
+# --- Probabilités de résultat : simulation Monte-Carlo -------------------------
+# Chaque équipe est modélisée par ses 5 dernières feuilles (buts marqués et
+# encaissés), pondérées par la récence, puis corrigées de la force des
+# adversaires rencontrés (un quart de l'écart entre la marge moyenne de
+# l'adversaire rencontré et celle des adversaires habituels de l'équipe).
+GAMMA = 0.25   # poids de la correction « force des adversaires » (un quart de l'écart)
+DECAY = 0.85   # décroissance de la pondération récence (feuille la plus récente = 1)
+NSIM = 10000
+
 marg_u = [s.get('buts_marques', 0) - s.get('buts_encaisses', 0) for s in usc_l5]
 marg_a = [s.get('buts_marques', 0) - s.get('buts_encaisses', 0) for s in adv_l5]
 moy_u = sum(marg_u) / len(marg_u) if marg_u else 0.0
 moy_a = sum(marg_a) / len(marg_a) if marg_a else 0.0
 med_u, med_a = median(marg_u), median(marg_a)
-ec_moy = (moy_u - moy_a) / 2
-ec_med = (med_u - med_a) / 2
-ec_ret = (ec_moy + ec_med) / 2
+
+def opp_pool():
+    # marge de chaque adversaire dans tous les matchs connus (USML et Sud Yvelines)
+    pool = {}
+    for tag, hist in (('USC', usc_hist), ('ADV', opp_hist)):
+        for it in hist:
+            dom, advn, s_me, s_adv = it['dp']
+            if s_me is None or s_adv is None or (s_me == 0 and s_adv == 0):
+                continue
+            pool.setdefault((advn or '').upper(), []).append((tag, s_adv - s_me))
+    return pool
+
+POOL = opp_pool()
+
+def opp_qual(advn, exclude_tag):
+    # marge moyenne de l'adversaire, hors ses matchs contre l'équipe en cours
+    qs = [m for tag, m in POOL.get((advn or '').upper(), []) if tag != exclude_tag]
+    if not qs:
+        return 0.0
+    q = max(-20.0, min(20.0, sum(qs) / len(qs)))  # un gros score isolé ne fait pas une qualité
+    return q * len(qs) / (len(qs) + 1)            # régularisation vers 0 (échantillon réduit)
+
+def wmean(vals, ws):
+    return sum(v * w for v, w in zip(vals, ws)) / sum(ws) if ws else 0.0
+
+def wstd(vals, ws):
+    if not ws:
+        return 0.0
+    mu = wmean(vals, ws)
+    var = sum(w * (v - mu) ** 2 for v, w in zip(vals, ws)) / sum(ws)
+    return max(0.0, var) ** 0.5
+
+def team_model(sheets, tag):
+    n = len(sheets)
+    ws = [DECAY ** (n - 1 - i) for i in range(n)]
+    quals = [opp_qual(s.get('adversaire'), tag) for s in sheets]
+    qbar = sum(quals) / len(quals) if quals else 0.0
+    att = [s.get('buts_marques', 0) + GAMMA * (q - qbar) for s, q in zip(sheets, quals)]
+    dfn = [s.get('buts_encaisses', 0) - GAMMA * (q - qbar) for s, q in zip(sheets, quals)]
+    return ws, quals, qbar, att, dfn
+
+ws_u, quals_u, qbar_u, att_u, dfn_u = team_model(usc_l5, 'USC')
+ws_a, quals_a, qbar_a, att_a, dfn_a = team_model(adv_l5, 'ADV')
+q_next_u = wmean(marg_u, ws_u)   # force actuelle de l'USML (marge pondérée)
+q_next_a = wmean(marg_a, ws_a)   # force actuelle de Sud Yvelines
+
+mu_att_u = wmean(att_u, ws_u) - GAMMA * (q_next_a - qbar_u)
+mu_def_u = wmean(dfn_u, ws_u) + GAMMA * (q_next_a - qbar_u)
+mu_att_a = wmean(att_a, ws_a) - GAMMA * (q_next_u - qbar_a)
+mu_def_a = wmean(dfn_a, ws_a) + GAMMA * (q_next_u - qbar_a)
+mu_u = (mu_att_u + mu_def_a) / 2
+mu_a = (mu_att_a + mu_def_u) / 2
+sd_u = max(2.5, (wstd(att_u, ws_u) + wstd(dfn_a, ws_a)) / 2)
+sd_a = max(2.5, (wstd(att_a, ws_a) + wstd(dfn_u, ws_u)) / 2)
+
 h2h_sentence = ''
 if h2h_list:
-    s_me, s_adv = h2h_list[-1]['dp'][2], h2h_list[-1]['dp'][3]
-    ec_dir = s_me - s_adv
-    ec_final = 0.8 * ec_ret + 0.2 * ec_dir
-    h2h_sentence = (f" La confrontation directe ({sfi(ec_dir)}) compte pour 20 % de l'écart retenu,"
-                    f" ce qui le porte à {sfv(round(ec_final, 1))}.")
-else:
-    ec_final = ec_ret
-base_v = (l5_avg(adv_l5, 'buts_marques') + l5_avg(usc_l5, 'buts_encaisses')) / 2
-score_estime = f'\u2248 {round(base_v + ec_final)} \u2013 {round(base_v)}'
-score_trline = ('<p class="trline"><b>Pondéré par les marges :</b> sur leurs 5 derniers matchs, '
-                f"l'USML a une marge moyenne de {sfv(moy_u)} (médiane {sfv(med_u)}) et {esc(ADV_T)} "
-                f"de {sfv(moy_a)} (médiane {sfv(med_a)}). L'écart retenu ({sfi(ec_ret)}) est la moyenne "
-                f"entre l'écart calculé avec les moyennes ({sfi(ec_moy)}) et celui calculé avec les "
-                f"médianes ({sfv(ec_med)}), pour limiter le poids des gros scores.{h2h_sentence}</p>")
+    ec_dir = h2h_list[-1]['dp'][2] - h2h_list[-1]['dp'][3]
+    mu_u += 0.1 * ec_dir     # la confrontation directe compte pour 20 % de l'écart
+    mu_a -= 0.1 * ec_dir
+    h2h_sentence = (f" La confrontation directe ({sfi(ec_dir)}) est intégrée à la "
+                    'simulation avec un poids de 20 %.')
+
+random.seed(42)
+nv = nn = nd = 0
+for _ in range(NSIM):
+    gu = max(0, round(random.gauss(mu_u, sd_u)))
+    ga = max(0, round(random.gauss(mu_a, sd_a)))
+    if gu > ga:
+        nv += 1
+    elif gu == ga:
+        nn += 1
+    else:
+        nd += 1
+p_v = round(nv / NSIM * 100)
+p_n = round(nn / NSIM * 100)
+p_d = 100 - p_v - p_n
+
+def prob_seg(p, cls):
+    lab = f'{p} %' if p >= 12 else ''
+    return f'<span class="pb3 {cls}" style="width:{p}%">{lab}</span>'
+
+probs = ('<div class="probbar3">' + prob_seg(p_v, 'pb3-v') + prob_seg(p_n, 'pb3-n')
+         + prob_seg(p_d, 'pb3-d') + '</div>\n    <p class="problegend">'
+         + '<span><i style="background:var(--win)"></i>Victoire USML <b>%d %%</b></span>' % p_v
+         + '<span><i style="background:var(--draw)"></i>Nul <b>%d %%</b></span>' % p_n
+         + '<span><i style="background:var(--loss)"></i>Victoire %s <b>%d %%</b></span></p>' % (esc(ADV_LABEL), p_d))
+
+score_trline = ('<p class="trline"><b>Méthode :</b> 10 000 matchs simulés à partir des 5 derniers '
+                'de chaque équipe, buts marqués et encaissés pondérés par la récence et corrigés '
+                'de la force des adversaires rencontrés (un quart de l\'écart de leurs marges '
+                'moyennes). Pour mémoire, la marge moyenne sur ces '
+                f"5 matchs est de {sfv(moy_u)} (médiane {sfv(med_u)}) pour l'USML et de {sfv(moy_a)} "
+                f'(médiane {sfv(med_a)}) pour {esc(ADV_T)}.{h2h_sentence}</p>')
 score_note = ('<p class="note">Estimation simple, pas une prévision. Les 5 derniers matchs '
               f'mélangent {comp_kw(usc_l5 + adv_l5)}.</p>')
+print(f'Probabilites V {p_v}% / N {p_n}% / D {p_d}%  (moyennes simulees {mu_u:.1f} - {mu_a:.1f})')
 
 if h2h_list:
     parts = [f'<details style="margin-top:16px"><summary class="mlabel">Confrontation directe ({len(h2h_list)})</summary>']
@@ -732,7 +817,7 @@ html = (html
   .replace('__TINFO_ADV_DIFF__', esc(tinfo_adv))
   .replace('__FACEAFACE__', faceafacesb)
   .replace('__PLAN_CLES__', plan_cles)
-  .replace('__SCORE_ESTIME__', score_estime)
+  .replace('__PROBS__', probs)
   .replace('__SCORE_TRLINE__', score_trline)
   .replace('__SCORE_NOTE__', score_note)
   .replace('__H2H_DETAILS__', h2h_details)

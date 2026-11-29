@@ -100,8 +100,14 @@ footer a{color:var(--nous)}
   .card{box-shadow:none;border:1px solid var(--line);break-inside:avoid}
 }
 
-.prob .probrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.probnum{font-size:2.6rem;font-weight:800;color:var(--nous);line-height:1}
+.probbar3{display:flex;height:36px;border-radius:9px;overflow:hidden;margin:6px 0 10px;font-weight:700;font-size:.9rem;color:#fff}
+.probbar3 span{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-width:0;overflow:hidden}
+.pb3-v{background:var(--win)}
+.pb3-n{background:var(--draw)}
+.pb3-d{background:var(--loss)}
+.problegend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 4px;font-size:.9rem;color:var(--ink-soft)}
+.problegend b{color:var(--ink)}
+.problegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 
 .prob .cles{margin-top:16px;padding:14px 16px;background:var(--nous-soft);border-left:5px solid var(--nous);border-radius:8px}
 .prob .cles p{font-size:.95rem}
@@ -183,9 +189,10 @@ footer a{color:var(--nous)}
   </section>
 
   <section class="card prob">
-    <h3>Score estimé</h3>
-    <div class="probrow"><div class="probnum" style="font-size:2rem">≈ 32 – 31</div></div>
-    <p class="trline"><b>Pondéré par les marges :</b> sur leurs 5 derniers matchs, l'USML a une marge moyenne de +10 (médiane +10) et Sud Yvelines de +9,6 (médiane +5). L'écart retenu (+1) est la moyenne entre l'écart calculé avec les moyennes (0) et celui calculé avec les médianes (+2,5), pour limiter le poids des gros scores.</p>
+    <h3>Probabilités de résultat</h3>
+    <div class="probbar3"><span class="pb3 pb3-v" style="width:40%">40 %</span><span class="pb3 pb3-n" style="width:4%"></span><span class="pb3 pb3-d" style="width:56%">56 %</span></div>
+    <p class="problegend"><span><i style="background:var(--win)"></i>Victoire USML <b>40 %</b></span><span><i style="background:var(--draw)"></i>Nul <b>4 %</b></span><span><i style="background:var(--loss)"></i>Victoire Sud Yvelines HB <b>56 %</b></span></p>
+    <p class="trline"><b>Méthode :</b> 10 000 matchs simulés à partir des 5 derniers de chaque équipe, buts marqués et encaissés pondérés par la récence et corrigés de la force des adversaires rencontrés (un quart de l'écart de leurs marges moyennes). Pour mémoire, la marge moyenne sur ces 5 matchs est de +10 (médiane +10) pour l'USML et de +9,6 (médiane +5) pour Sud Yvelines.</p>
     <p class="note">Estimation simple, pas une prévision. Les 5 derniers matchs mélangent DHN, poule et coupe.</p>
 <details style="margin-top:16px"><summary class="mlabel">Confrontation directe (0)</summary>
       <p class="note">Aucune confrontation directe trouvée dans les données (poule, DHN, coupe).</p>

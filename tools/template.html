@@ -100,8 +100,14 @@ footer a{color:var(--nous)}
   .card{box-shadow:none;border:1px solid var(--line);break-inside:avoid}
 }
 
-.prob .probrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.probnum{font-size:2.6rem;font-weight:800;color:var(--nous);line-height:1}
+.probbar3{display:flex;height:36px;border-radius:9px;overflow:hidden;margin:6px 0 10px;font-weight:700;font-size:.9rem;color:#fff}
+.probbar3 span{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-width:0;overflow:hidden}
+.pb3-v{background:var(--win)}
+.pb3-n{background:var(--draw)}
+.pb3-d{background:var(--loss)}
+.problegend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 4px;font-size:.9rem;color:var(--ink-soft)}
+.problegend b{color:var(--ink)}
+.problegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 
 .prob .cles{margin-top:16px;padding:14px 16px;background:var(--nous-soft);border-left:5px solid var(--nous);border-radius:8px}
 .prob .cles p{font-size:.95rem}
@@ -183,8 +189,8 @@ footer a{color:var(--nous)}
   </section>
 
   <section class="card prob">
-    <h3>Score estimé</h3>
-    <div class="probrow"><div class="probnum" style="font-size:2rem">__SCORE_ESTIME__</div></div>
+    <h3>Probabilités de résultat</h3>
+    __PROBS__
     __SCORE_TRLINE__
     __SCORE_NOTE__
 __H2H_DETAILS__
