@@ -12,10 +12,10 @@ history = json.load(open(hist_json)) if os.path.exists(hist_json) else {}
 
 TEAM_ID = '1846931'   # USC MAISONS-LAFFITTE HB
 USC_LABEL = 'USML'
-ADV_LABEL = 'Versailles HBC (3)'
-ADV_T = 'Versailles (3)'
-ADV_NOM = 'VERSAILLES HBC (3)'
-ADV_RE = re.compile(r'VERSAILLES\s+HBC\s*\(3\)', re.I)
+ADV_LABEL = 'Sud Yvelines HB'
+ADV_T = 'Sud Yvelines'
+ADV_NOM = 'SUD YVELINES HB LE PERRAY RAMBOUILLET (U15M)'
+ADV_RE = re.compile(r'SUD\s+YVELINES\s+HB', re.I)
 USC_RE = re.compile(r'USC MAISONS', re.I)
 MOIS = {'1':'janvier','2':'février','3':'mars','4':'avril','5':'mai','6':'juin','7':'juillet',
         '8':'août','9':'septembre','10':'octobre','11':'novembre','12':'décembre'}
@@ -77,7 +77,15 @@ def nom(s):
     return PAREN.split(str(s))[0].strip().title()
 
 def short(t):
-    return SHORT.get(t, t.title())
+    if t in SHORT:
+        return SHORT[t]
+    m = re.search(r'U15M\s+DHN\s+POULE\s+(\S+)', t or '')
+    if m:
+        return f'U15M DHN \u00b7 Poule {m.group(1)}'
+    m = re.search(r'U15M\s+DEL\s+(.*?)\s*DIV\s+POULE\s+(\S+)', t or '')
+    if m:
+        return f"U15M DEL {re.sub(r'\s*/\s*', '/', m.group(1))} \u00b7 Poule {m.group(2)}"
+    return (t or '').title()
 
 def fr(x, d=1):
     s = f'{x:.{d}f}'
@@ -624,17 +632,24 @@ def dom_metric(label, vu, va, signed=False):
 
 usc_dom, usc_ext = venue_split(usc_l5)
 adv_dom, adv_ext = venue_split(adv_l5)
-u_ec = side_avg(usc_dom, 'buts_marques') - side_avg(usc_dom, 'buts_encaisses')
-a_ec = side_avg(adv_ext, 'buts_marques') - side_avg(adv_ext, 'buts_encaisses')
-domext = (f'<div class="comp" style="margin-bottom:6px"><div class="side l"><span class="name">USML à domicile</span></div>'
-          f'<div class="side r" style="justify-content:flex-end"><span class="name">{esc(ADV_T)} à l\'extérieur</span></div></div>'
-          + dom_metric('Buts marqués', side_avg(usc_dom, 'buts_marques'), side_avg(adv_ext, 'buts_marques'))
-          + dom_metric('Buts encaissés', side_avg(usc_dom, 'buts_encaisses'), side_avg(adv_ext, 'buts_encaisses'))
+next_home = next_items[0][3] if next_items else True
+u_l, u_r = (usc_dom, usc_ext) if next_home else (usc_ext, usc_dom)
+a_r, a_l = (adv_ext, adv_dom) if next_home else (adv_dom, adv_ext)
+u_ec = side_avg(u_l, 'buts_marques') - side_avg(u_l, 'buts_encaisses')
+a_ec = side_avg(a_r, 'buts_marques') - side_avg(a_r, 'buts_encaisses')
+lab_u = 'USML à domicile' if next_home else "USML à l'extérieur"
+lab_a = f"{esc(ADV_T)} à l'extérieur" if next_home else f"{esc(ADV_T)} à domicile"
+domext = (f'<div class="comp" style="margin-bottom:6px"><div class="side l"><span class="name">{lab_u}</span></div>'
+          f'<div class="side r" style="justify-content:flex-end"><span class="name">{lab_a}</span></div></div>'
+          + dom_metric('Buts marqués', side_avg(u_l, 'buts_marques'), side_avg(a_r, 'buts_marques'))
+          + dom_metric('Buts encaissés', side_avg(u_l, 'buts_encaisses'), side_avg(a_r, 'buts_encaisses'))
           + dom_metric('Écart de buts', u_ec, a_ec, signed=True))
-ue_m, ue_c = side_avg(usc_ext, 'buts_marques'), side_avg(usc_ext, 'buts_encaisses')
-ad_m, ad_c = side_avg(adv_dom, 'buts_marques'), side_avg(adv_dom, 'buts_encaisses')
-domext += (f"<p class=\"trline\">Pour comparaison : USML à l'extérieur <b>{fr(ue_m)} \u2013 {fr(ue_c)} ({sfp(ue_m-ue_c)})</b>"
-           f" \u00b7 {esc(ADV_T)} à domicile <b>{fr(ad_m)} \u2013 {fr(ad_c)} ({sfp(ad_m-ad_c)})</b></p>")
+uc_m, uc_c = side_avg(u_r, 'buts_marques'), side_avg(u_r, 'buts_encaisses')
+ac_m, ac_c = side_avg(a_l, 'buts_marques'), side_avg(a_l, 'buts_encaisses')
+lieu_u = "à l'extérieur" if next_home else 'à domicile'
+lieu_a = 'à domicile' if next_home else "à l'extérieur"
+domext += (f'<p class="trline">Pour comparaison : USML {lieu_u} <b>{fr(uc_m)} \u2013 {fr(uc_c)} ({sfp(uc_m-uc_c)})</b>'
+           f" \u00b7 {esc(ADV_T)} {lieu_a} <b>{fr(ac_m)} \u2013 {fr(ac_c)} ({sfp(ac_m-ac_c)})</b></p>")
 poule_note = ''
 if j_u and j_a:
     if j_u == j_a:

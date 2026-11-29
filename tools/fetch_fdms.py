@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Télécharge et agrège les feuilles de match (FDME) de l'USC et de l'adversaire suivant (Versailles HBC (3))."""
+"""Télécharge et agrège les feuilles de match (FDME) de l'USC et de l'adversaire suivant (Sud Yvelines HB Le Perray Rambouillet)."""
 import json, os, re, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -9,7 +9,7 @@ from pypdf import PdfReader
 history = json.load(open(os.path.join(DD, 'history.json')))
 
 USC_RE = re.compile(r'USC MAISONS', re.I)
-ADV_RE = re.compile(r'VERSAILLES\s+HBC\s*\(3\)', re.I)
+ADV_RE = re.compile(r'SUD\s+YVELINES\s+HB', re.I)
 
 def matched(r):
     for k in ('equipe1Libelle', 'equipe2Libelle'):
@@ -239,4 +239,4 @@ for code, side in sorted(codes.items()):
           'sup', stats['buts_sup_num'], 'inf', stats['buts_inf_num'])
 
 json.dump(result, open(os.path.join(DD, 'fdm_stats.json'), 'w'), ensure_ascii=False, indent=1)
-print('feuilles USC:', len(result['USC']), '/ Versailles HBC (3):', len(result['ADV']))
+print('feuilles USC:', len(result['USC']), '/ Sud Yvelines HB:', len(result['ADV']))
