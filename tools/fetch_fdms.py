@@ -11,6 +11,10 @@ history = json.load(open(os.path.join(DD, 'history.json')))
 USC_RE = re.compile(r'USC MAISONS', re.I)
 ADV_RE = re.compile(r'SUD\s+YVELINES\s+HB', re.I)
 
+# Joueurs qui ont quitté l'effectif USC : toutes leurs actions (buts, 2', avertissements,
+# arrêts) sont retirées des statistiques de l'équipe. Comparaison en majuscules.
+JOUEURS_SORTIS_USC = {'GOLASZEWSKI MARTIN'}
+
 def matched(r):
     for k in ('equipe1Libelle', 'equipe2Libelle'):
         if USC_RE.search(r[k]):
@@ -141,6 +145,9 @@ def compute(stats, our_label):
     our = 'REC' if stats['recevant'] == our_label else 'VIS'
     opp = 'VIS' if our == 'REC' else 'REC'
     a = stats['actions']
+    a = [x for x in a
+         if not (x['cote'] == our and str(x.get('qui') or '').upper() in JOUEURS_SORTIS_USC)]
+    nexcl = len(stats['actions']) - len(a)
     def our_is(cote):
         return cote == our
     def cnt(t_, side):
@@ -158,6 +165,7 @@ def compute(stats, our_label):
         'tranches': {i: 0 for i in range(13)},
         'tranches_m': {i: 0 for i in range(13)},
         'tranches_c': {i: 0 for i in range(13)},
+        '_actions_exclues': nexcl,
     }
     for x in a:
         if x['type'] in ('but', 'but7m') and x['cote'] in (our, opp):

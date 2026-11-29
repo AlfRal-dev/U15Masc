@@ -1,24 +1,24 @@
 {
  "USC": [
   {
-   "buts_marques": 32,
+   "buts_marques": 26,
    "buts_encaisses": 17,
    "arrets": 16,
-   "deux_reçues": 4,
+   "deux_reçues": 3,
    "deux_donnees": 1,
    "buts_7m": 1,
    "buts_7m_adv": 3,
    "avertissements": 0,
    "avertissements_donnees": 0,
    "tranches": {
-    "0": 1,
-    "1": 3,
+    "0": 0,
+    "1": 1,
     "2": 1,
     "3": 3,
     "4": 0,
     "5": 1,
-    "6": 4,
-    "7": 2,
+    "6": 3,
+    "7": 0,
     "8": 1,
     "9": -1,
     "10": 0,
@@ -26,14 +26,14 @@
     "12": 0
    },
    "tranches_m": {
-    "0": 3,
-    "1": 4,
+    "0": 2,
+    "1": 2,
     "2": 3,
     "3": 5,
     "4": 2,
     "5": 1,
-    "6": 4,
-    "7": 4,
+    "6": 3,
+    "7": 2,
     "8": 5,
     "9": 1,
     "10": 0,
@@ -55,6 +55,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 7,
    "gk_our": {
     "BOYER William": 16
    },
@@ -64,8 +65,7 @@
    },
    "excl_our": {
     "HERTEL-ANDRAULT Jules": 1,
-    "JEANJEAN Arthur": 2,
-    "GOLASZEWSKI Martin": 1
+    "JEANJEAN Arthur": 2
    },
    "excl_opp": {
     "VEDEL Antonin": 1
@@ -74,7 +74,6 @@
    "buts_inf_num": 0,
    "buteurs": {
     "DEVRIESE Alister": 10,
-    "GOLASZEWSKI Martin": 6,
     "JEANJEAN Arthur": 6,
     "HERTEL-ANDRAULT Jules": 5,
     "BIDAULT Valentin": 2,
@@ -92,18 +91,18 @@
    ]
   },
   {
-   "buts_marques": 28,
+   "buts_marques": 27,
    "buts_encaisses": 29,
    "arrets": 12,
-   "deux_reçues": 6,
+   "deux_reçues": 3,
    "deux_donnees": 4,
    "buts_7m": 3,
    "buts_7m_adv": 0,
-   "avertissements": 1,
+   "avertissements": 0,
    "avertissements_donnees": 3,
    "tranches": {
     "0": -3,
-    "1": 2,
+    "1": 1,
     "2": 2,
     "3": 0,
     "4": 0,
@@ -118,7 +117,7 @@
    },
    "tranches_m": {
     "0": 1,
-    "1": 4,
+    "1": 3,
     "2": 4,
     "3": 3,
     "4": 3,
@@ -146,6 +145,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 5,
    "gk_our": {
     "BOYER William": 12
    },
@@ -153,7 +153,6 @@
     "ARIFET Ismael": 9
    },
    "excl_our": {
-    "GOLASZEWSKI Martin": 3,
     "THILL Nicolas": 1,
     "BIDAULT Valentin": 1,
     "MARTIN Theo": 1
@@ -164,12 +163,11 @@
     "MERLIER Enzo": 1
    },
    "buts_sup_num": 1,
-   "buts_inf_num": 1,
+   "buts_inf_num": 0,
    "buteurs": {
     "CAZAOULOU Axel (Né.e CAZAOULOU LAMOUCHE)": 5,
     "JEANJEAN Arthur": 8,
     "GUILLAUME Hugo": 1,
-    "GOLASZEWSKI Martin": 1,
     "HERTEL-ANDRAULT Jules": 11,
     "VIGNE Gabriel": 1,
     "BIDAULT Valentin": 1
@@ -185,10 +183,10 @@
    ]
   },
   {
-   "buts_marques": 32,
+   "buts_marques": 26,
    "buts_encaisses": 37,
    "arrets": 15,
-   "deux_reçues": 5,
+   "deux_reçues": 3,
    "deux_donnees": 3,
    "buts_7m": 3,
    "buts_7m_adv": 2,
@@ -196,30 +194,30 @@
    "avertissements_donnees": 2,
    "tranches": {
     "0": -1,
-    "1": 1,
+    "1": -2,
     "2": 0,
     "3": -2,
     "4": -3,
     "5": 1,
-    "6": 3,
+    "6": 2,
     "7": -1,
-    "8": -1,
-    "9": -2,
+    "8": -2,
+    "9": -3,
     "10": 0,
     "11": 0,
     "12": 0
    },
    "tranches_m": {
     "0": 5,
-    "1": 5,
+    "1": 2,
     "2": 3,
     "3": 3,
     "4": 1,
     "5": 3,
-    "6": 4,
+    "6": 3,
     "7": 2,
-    "8": 4,
-    "9": 2,
+    "8": 3,
+    "9": 1,
     "10": 0,
     "11": 0,
     "12": 0
@@ -239,6 +237,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 8,
    "gk_our": {
     "BOYER William": 15
    },
@@ -247,7 +246,6 @@
    },
    "excl_our": {
     "HERTEL-ANDRAULT Jules": 1,
-    "GOLASZEWSKI Martin": 2,
     "GUILLAUME Hugo": 1,
     "DEVRIESE Alister": 1
    },
@@ -260,7 +258,6 @@
    "buteurs": {
     "THILL Nicolas": 2,
     "DEVRIESE Alister": 11,
-    "GOLASZEWSKI Martin": 6,
     "JEANJEAN Arthur": 4,
     "HERTEL-ANDRAULT Jules": 5,
     "CAZAOULOU Axel (Né.e CAZAOULOU LAMOUCHE)": 2,
@@ -277,41 +274,41 @@
    ]
   },
   {
-   "buts_marques": 49,
+   "buts_marques": 35,
    "buts_encaisses": 25,
    "arrets": 22,
    "deux_reçues": 4,
    "deux_donnees": 2,
-   "buts_7m": 3,
+   "buts_7m": 2,
    "buts_7m_adv": 4,
    "avertissements": 0,
    "avertissements_donnees": 3,
    "tranches": {
-    "0": 3,
-    "1": 5,
-    "2": 4,
-    "3": 1,
+    "0": 2,
+    "1": 3,
+    "2": 3,
+    "3": -1,
     "4": 3,
-    "5": 1,
-    "6": 1,
-    "7": 3,
-    "8": 2,
-    "9": 1,
+    "5": 0,
+    "6": 0,
+    "7": 1,
+    "8": 0,
+    "9": -1,
     "10": 0,
     "11": 0,
     "12": 0
    },
    "tranches_m": {
-    "0": 5,
-    "1": 8,
-    "2": 6,
-    "3": 4,
+    "0": 4,
+    "1": 6,
+    "2": 5,
+    "3": 2,
     "4": 3,
-    "5": 4,
-    "6": 5,
-    "7": 6,
-    "8": 4,
-    "9": 4,
+    "5": 3,
+    "6": 4,
+    "7": 4,
+    "8": 2,
+    "9": 2,
     "10": 0,
     "11": 0,
     "12": 0
@@ -331,6 +328,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 14,
    "gk_our": {
     "BOYER William": 22
    },
@@ -352,7 +350,6 @@
    "buteurs": {
     "DEVRIESE Alister": 12,
     "JEANJEAN Arthur": 9,
-    "GOLASZEWSKI Martin": 14,
     "CAZAOULOU Axel (Né.e CAZAOULOU LAMOUCHE)": 1,
     "GASPARD Valentin": 7,
     "HERTEL-ANDRAULT Jules": 3,
@@ -424,6 +421,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOYER William": 16
    },
@@ -511,6 +509,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOYER William": 16
    },
@@ -596,6 +595,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOYER William": 18
    },
@@ -683,6 +683,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOYER William": 10
    },
@@ -776,6 +777,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOURDON BERTHELOT Maxence": 10
    },
@@ -862,6 +864,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOURDON BERTHELOT Maxence": 21
    },
@@ -951,6 +954,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOURDON BERTHELOT Maxence": 17
    },
@@ -1043,6 +1047,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOURDON BERTHELOT Maxence": 10
    },
@@ -1134,6 +1139,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOURDON BERTHELOT Maxence": 10
    },
@@ -1225,6 +1231,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOURDON BERTHELOT Maxence": 14
    },
@@ -1317,6 +1324,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOURDON BERTHELOT Maxence": 8,
     "ROBIN Enzo": 1
@@ -1406,6 +1414,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "BOURDON BERTHELOT Maxence": 12
    },
@@ -1500,6 +1509,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "ROBIN Enzo": 7
    },
@@ -1589,6 +1599,7 @@
     "11": 0,
     "12": 0
    },
+   "_actions_exclues": 0,
    "gk_our": {
     "PERRONNO Gabriel": 4,
     "ARON Ewan": 4
