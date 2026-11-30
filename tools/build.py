@@ -591,33 +591,77 @@ else:
                        '      <p class="note">Aucun adversaire commun trouvé dans les données.</p>\n'
                        '    </details>')
 
-cles_parts = []
+# ---- briefing avant match
+briefing_parts = []
+dep_usc = dep_adv = ''
 if N_U and N_A:
     iu = max((i for i in TM_U if i < 10), key=lambda i: (TM_U.get(i, 0) - TC_U.get(i, 0)) / N_U)
     ia = max((i for i in TM_A if i < 10), key=lambda i: (TM_A.get(i, 0) - TC_A.get(i, 0)) / N_A)
     vu_e = (TM_U.get(iu, 0) - TC_U.get(iu, 0)) / N_U
     va_e = (TM_A.get(ia, 0) - TC_A.get(ia, 0)) / N_A
-    titre_tr = 'Frapper tôt' if iu <= 3 else ('Frapper au cœur du match' if iu <= 6 else 'Frapper en fin de match')
-    cles_parts.append(
-        f'<p><b class="n">{titre_tr} :</b> notre meilleure tranche est {tranche_lab(iu)}\u2032'
-        f' ({sfp(vu_e)} en moyenne). {esc(ADV_T)} est le plus fort entre {ia*5} et {(ia+1)*5}\u2032'
-        f' ({sfp(va_e)}{" seulement" if va_e < 0 else ""}) : il faudra tenir à ce moment.</p>')
-    cles_parts.append(
-        f"<p><b class=\"n\">Rester discipliné :</b> nous recevons {fr(u2)} sanctions de 2\u2032 par match"
-        f" contre {fr(a2)} pour {esc(ADV_T)}.</p>")
-    nmu, mu = top_scorer(BUT_U, TOT_U['buts_marques'])
-    nma, ma = top_scorer(BUT_A, TOT_A['buts_marques'])
-    keepers_usc, keepers_adv = set(), set()
+    titre_tr = ('Bien démarrer et tenir le début' if iu <= 3
+                else ('Frapper au cœur du match' if iu <= 6 else 'Frapper en fin de match'))
+    bonus = ' Pas de cadeau dans les cinq premières minutes.' if ia == 0 else ''
+    briefing_parts.append(
+        f'<li><b class="n" style="color:var(--nous)">{titre_tr} :</b> notre meilleure tranche est '
+        f'{tranche_lab(iu)}\u2032 ({sfp(vu_e)}), mais {esc(ADV_T)} est le plus fort entre '
+        f'{ia*5} et {(ia+1)*5}\u2032 ({sfp(va_e)}).{bonus}</li>')
+    fin_disc = (" Chaque exclusion nous coûte plus cher qu'à eux." if u2 > a2 else
+                (" Chaque exclusion leur coûte plus cher qu'à nous." if u2 < a2 else ''))
+    briefing_parts.append(
+        f'<li><b style="color:var(--nous)">Rester calmes :</b> {fr(u2)} sanctions de 2\u2032 par match '
+        f'pour nous, {fr(a2)} pour eux.{fin_disc}</li>')
+    scorers_a = sorted(BUT_A.items(), key=lambda kv: (-kv[1], kv[0]))
+    if scorers_a:
+        nma, bma = scorers_a[0]
+        ma = round(bma / TOT_A['buts_marques'] * 100)
+        s2 = ''
+        if len(scorers_a) > 1:
+            nm2, bm2 = scorers_a[1]
+            m2 = round(bm2 / TOT_A['buts_marques'] * 100)
+            s2 = f" Le suivant, {esc(nom(nm2))}, n'en fait que {m2} %."
+        briefing_parts.append(
+            f'<li><b style="color:var(--eux)">Stopper {esc(nom(nma))} :</b> {ma} % des buts de '
+            f'{esc(ADV_T)}, {fr(bma / N_A)} par match.{s2}</li>')
+    gku = {}
     for s in USC_SHEETS:
-        keepers_usc |= set(s.get('gk_our', {}).keys())
-    for s in ADV_SHEETS:
-        keepers_adv |= set(s.get('gk_our', {}).keys())
-    note_adv = ' et joue aussi dans les buts' if nma in keepers_adv else ''
-    note_usc = ' et joue aussi dans les buts' if nmu in keepers_usc else ''
-    cles_parts.append(
-        f'<p><b class="e">Stopper {esc(nom(nma))} :</b> il signe {ma} % des buts de {esc(ADV_T)}{note_adv}.'
-        f' Chez nous, {esc(nom(nmu))} signe {mu} % des buts{note_usc} : à protéger.</p>')
-plan_cles = ''.join(cles_parts)
+        for k, v in s.get('gk_our', {}).items():
+            gku[k] = gku.get(k, 0) + v
+    if gku:
+        gku_nom = max(gku.items(), key=lambda kv: (kv[1], kv[0]))[0]
+        gku_aff = nom(gku_nom)
+        if len(gku_aff.split(' ')) == 2:          # prénom-nom comme dans la maquette
+            gku_aff = ' '.join(reversed(gku_aff.split(' ')))
+        gar_u, gar_a = avg(TOT_U, 'arrets', N_U), avg(TOT_A, 'arrets', N_A)
+        fin_gk = (" c'est notre plus gros avantage." if gar_u >= gar_a
+                  else ' nos gardiens seront décisifs.')
+        briefing_parts.append(
+            f"<li><b style=\"color:var(--nous)\">S'appuyer sur {esc(gku_aff)} :</b> {fr(gar_u)} arrêts "
+            f'par match contre {fr(gar_a)} pour leurs gardiens,{fin_gk}</li>')
+    nv_u = sum(1 for s in usc_l5 if s['buts_marques'] > s['buts_encaisses'])
+    nd_a = sum(1 for s in adv_l5 if s['buts_marques'] < s['buts_encaisses'])
+    us_form = ('nous restons sur 5 victoires' if nv_u == 5
+               else f"nous comptons {nv_u} victoire{'s' if nv_u > 1 else ''} sur nos 5 derniers matchs")
+    adv_form = (f'{esc(ADV_T)} a perdu {nd_a} de ses 5 derniers matchs' if nd_a
+                else f"{esc(ADV_T)} n'a perdu aucun de ses 5 derniers matchs")
+    fin_conf = (' Ils sont battables.' if nd_a
+                else (' Continuons sur cette lancée.' if nv_u >= 3 else ' Chaque point comptera.'))
+    briefing_parts.append(f'<li><b>Garder confiance :</b> {us_form}, et {adv_form}.{fin_conf}</li>')
+    briefing = '      ' + '\n      '.join(briefing_parts)
+
+def dep_side(buters, tot, n, team_lbl, cls):
+    if not buters or not tot.get('buts_marques') or not n:
+        return ''
+    nmn, b = max(buters.items(), key=lambda kv: (kv[1], kv[0]))
+    pct = round(b / tot['buts_marques'] * 100)
+    sans = (tot['buts_marques'] - b) / n
+    avec = tot['buts_marques'] / n
+    return (f'<div class="mlabel" style="color:{cls}">{team_lbl} sans {esc(nom(nmn))} ({pct} % des buts)</div>'
+            f'<div class="big" style="color:{cls}">{fr(sans)} '
+            f'<small style="font-size:.8rem;font-weight:400;color:var(--ink-soft)">buts / match au lieu de {fr(avec)}</small></div>')
+
+dep_usc = dep_side(BUT_U, TOT_U, N_U, 'USML', 'var(--nous)')
+dep_adv = dep_side(BUT_A, TOT_A, N_A, esc(ADV_T), 'var(--eux)')
 
 # ---- face à face (tableau d'égalité)
 def sbrow(label, vu, va, better):
@@ -816,7 +860,9 @@ html = (html
   .replace('__TINFO_USC_DIFF__', esc(tinfo_usc))
   .replace('__TINFO_ADV_DIFF__', esc(tinfo_adv))
   .replace('__FACEAFACE__', faceafacesb)
-  .replace('__PLAN_CLES__', plan_cles)
+  .replace('__BRIEFING__', briefing)
+  .replace('__DEP_USC__', dep_usc)
+  .replace('__DEP_ADV__', dep_adv)
   .replace('__PROBS__', probs)
   .replace('__SCORE_TRLINE__', score_trline)
   .replace('__SCORE_NOTE__', score_note)

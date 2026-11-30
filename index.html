@@ -83,8 +83,6 @@ td.team,th.team-h{text-align:left}
 footer{text-align:center;font-size:.78rem;color:var(--ink-soft);padding:16px 8px 8px}
 footer a{color:var(--nous)}
 
-.cles p{font-size:.92rem;margin-bottom:8px} .cles p:last-child{margin-bottom:0}
-.cles b.n{color:var(--nous)} .cles b.e{color:var(--eux)}
 .form small{display:block;font-weight:600;font-size:.62rem;line-height:1}
 .form:has(small){flex-direction:column;width:auto;min-width:44px;height:auto;padding:3px 6px}
 .share{display:flex;align-items:center;gap:6px;margin-top:3px}
@@ -108,9 +106,6 @@ footer a{color:var(--nous)}
 .problegend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 4px;font-size:.9rem;color:var(--ink-soft)}
 .problegend b{color:var(--ink)}
 .problegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-
-.prob .cles{margin-top:16px;padding:14px 16px;background:var(--nous-soft);border-left:5px solid var(--nous);border-radius:8px}
-.prob .cles p{font-size:.95rem}
 
 .fold>details>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
 .fold>details>summary::-webkit-details-marker{display:none}
@@ -141,6 +136,13 @@ footer a{color:var(--nous)}
   .sbf .form:has(small){padding:5px 0;font-size:.72rem}
   th,td{padding:7px 6px}
 }
+.brief{border-left:5px solid var(--nous)}
+.brief ol{margin-left:20px;font-size:.95rem}
+.brief li{margin-bottom:6px}
+.brief li:last-child{margin-bottom:0}
+.dep .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dep .big{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.dep .row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -184,11 +186,6 @@ footer a{color:var(--nous)}
   </section>
 
   <section class="card prob">
-    <h3>Plan de match</h3>
-    <div class="cles"><p><b class="n">Frapper tôt :</b> notre meilleure tranche est 10–15′ (+1,9 en moyenne). Sud Yvelines est le plus fort entre 0 et 5′ (+1,5) : il faudra tenir à ce moment.</p><p><b class="n">Rester discipliné :</b> nous recevons 2,8 sanctions de 2′ par match contre 1,4 pour Sud Yvelines.</p><p><b class="e">Stopper Brun Guillemain Augustin :</b> il signe 24 % des buts de Sud Yvelines. Chez nous, Devriese Alister signe 31 % des buts : à protéger.</p></div>
-  </section>
-
-  <section class="card prob">
     <h3>Probabilités de résultat</h3>
     <div class="probbar3"><span class="pb3 pb3-v" style="width:40%">40 %</span><span class="pb3 pb3-n" style="width:4%"></span><span class="pb3 pb3-d" style="width:56%">56 %</span></div>
     <p class="problegend"><span><i style="background:var(--win)"></i>Victoire USML <b>40 %</b></span><span><i style="background:var(--draw)"></i>Nul <b>4 %</b></span><span><i style="background:var(--loss)"></i>Victoire Sud Yvelines HB <b>56 %</b></span></p>
@@ -205,6 +202,17 @@ footer a{color:var(--nous)}
     </details>
   </section>
 
+  <section class="card brief">
+    <h3>Briefing avant match</h3>
+    <ol>
+      <li><b class="n" style="color:var(--nous)">Bien démarrer et tenir le début :</b> notre meilleure tranche est 10–15′ (+1,9), mais Sud Yvelines est le plus fort entre 0 et 5′ (+1,5). Pas de cadeau dans les cinq premières minutes.</li>
+      <li><b style="color:var(--nous)">Rester calmes :</b> 2,8 sanctions de 2′ par match pour nous, 1,4 pour eux. Chaque exclusion nous coûte plus cher qu'à eux.</li>
+      <li><b style="color:var(--eux)">Stopper Brun Guillemain Augustin :</b> 24 % des buts de Sud Yvelines, 7,2 par match. Le suivant, Abes Mael, n'en fait que 14 %.</li>
+      <li><b style="color:var(--nous)">S'appuyer sur William Boyer :</b> 15,6 arrêts par match contre 11,8 pour leurs gardiens, c'est notre plus gros avantage.</li>
+      <li><b>Garder confiance :</b> nous restons sur 5 victoires, et Sud Yvelines a perdu 2 de ses 5 derniers matchs. Ils sont battables.</li>
+    </ol>
+  </section>
+
   <section class="card">
     <h3>Buteurs (top 5, part des buts de l'équipe)</h3>
     <div class="grid2">
@@ -216,6 +224,15 @@ footer a{color:var(--nous)}
       </ol></div>
     </div>
     <p class="note">Total, moyenne par match et part des buts de l'équipe (8 matchs pour l'USML, 10 pour Sud Yvelines HB).</p>
+  </section>
+
+  <section class="card dep">
+    <h3>Dépendance à un joueur</h3>
+    <div class="row">
+      <div><div class="mlabel" style="color:var(--nous)">USML sans Devriese Alister (31 % des buts)</div><div class="big" style="color:var(--nous)">21,4 <small style="font-size:.8rem;font-weight:400;color:var(--ink-soft)">buts / match au lieu de 31,0</small></div></div>
+      <div><div class="mlabel" style="color:var(--eux)">Sud Yvelines sans Brun Guillemain Augustin (24 % des buts)</div><div class="big" style="color:var(--eux)">22,7 <small style="font-size:.8rem;font-weight:400;color:var(--ink-soft)">buts / match au lieu de 29,9</small></div></div>
+    </div>
+    <p class="note">Pire cas : le joueur est totalement neutralisé et personne ne reprend ses tirs. En pratique, ses coéquipiers en prennent une partie. Calcul : (buts de l'équipe - buts du joueur) / matchs joués.</p>
   </section>
 
   <section class="card fold"><details>

@@ -83,8 +83,6 @@ td.team,th.team-h{text-align:left}
 footer{text-align:center;font-size:.78rem;color:var(--ink-soft);padding:16px 8px 8px}
 footer a{color:var(--nous)}
 
-.cles p{font-size:.92rem;margin-bottom:8px} .cles p:last-child{margin-bottom:0}
-.cles b.n{color:var(--nous)} .cles b.e{color:var(--eux)}
 .form small{display:block;font-weight:600;font-size:.62rem;line-height:1}
 .form:has(small){flex-direction:column;width:auto;min-width:44px;height:auto;padding:3px 6px}
 .share{display:flex;align-items:center;gap:6px;margin-top:3px}
@@ -108,9 +106,6 @@ footer a{color:var(--nous)}
 .problegend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 4px;font-size:.9rem;color:var(--ink-soft)}
 .problegend b{color:var(--ink)}
 .problegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-
-.prob .cles{margin-top:16px;padding:14px 16px;background:var(--nous-soft);border-left:5px solid var(--nous);border-radius:8px}
-.prob .cles p{font-size:.95rem}
 
 .fold>details>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
 .fold>details>summary::-webkit-details-marker{display:none}
@@ -141,6 +136,13 @@ footer a{color:var(--nous)}
   .sbf .form:has(small){padding:5px 0;font-size:.72rem}
   th,td{padding:7px 6px}
 }
+.brief{border-left:5px solid var(--nous)}
+.brief ol{margin-left:20px;font-size:.95rem}
+.brief li{margin-bottom:6px}
+.brief li:last-child{margin-bottom:0}
+.dep .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dep .big{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.dep .row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -184,17 +186,19 @@ footer a{color:var(--nous)}
   </section>
 
   <section class="card prob">
-    <h3>Plan de match</h3>
-    <div class="cles">__PLAN_CLES__</div>
-  </section>
-
-  <section class="card prob">
     <h3>Probabilités de résultat</h3>
     __PROBS__
     __SCORE_TRLINE__
     __SCORE_NOTE__
 __H2H_DETAILS__
 __COMMUNS_DETAILS__
+  </section>
+
+  <section class="card brief">
+    <h3>Briefing avant match</h3>
+    <ol>
+__BRIEFING__
+    </ol>
   </section>
 
   <section class="card">
@@ -208,6 +212,15 @@ __BUT_ADV__
       </ol></div>
     </div>
     <p class="note">__BUT_NOTE__</p>
+  </section>
+
+  <section class="card dep">
+    <h3>Dépendance à un joueur</h3>
+    <div class="row">
+      <div>__DEP_USC__</div>
+      <div>__DEP_ADV__</div>
+    </div>
+    <p class="note">Pire cas : le joueur est totalement neutralisé et personne ne reprend ses tirs. En pratique, ses coéquipiers en prennent une partie. Calcul : (buts de l'équipe - buts du joueur) / matchs joués.</p>
   </section>
 
   <section class="card fold"><details>
