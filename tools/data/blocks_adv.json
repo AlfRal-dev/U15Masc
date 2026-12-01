@@ -74,7 +74,7 @@
     "ext_phaseId": "109549",
     "competitionId": "30813",
     "libelle": "U15 MASCULINS DELAYAGE PRE-REGION : BARRAGES",
-    "dateDernierUpdateEnfants": "2026-09-06 11:50:30.000",
+    "dateDernierUpdateEnfants": "2026-11-30 12:49:45.000",
     "classement": "1"
    },
    {
@@ -141,7 +141,7 @@
     "phaseId": "87392",
     "libelle": "U15M DPR MATCH DE BARRAGE 1",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-09-05\",\"date_fin\":\"2026-09-06\"}]",
-    "dateDernierUpdateEnfants": "2026-09-06 11:50:30.000",
+    "dateDernierUpdateEnfants": "2026-11-30 12:08:13.000",
     "phase_competitionId": "30813"
    },
    {
@@ -150,7 +150,7 @@
     "phaseId": "87392",
     "libelle": "U15M DPR MATCH DE BARRAGE 2",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-09-05\",\"date_fin\":\"2026-09-06\"}]",
-    "dateDernierUpdateEnfants": "2026-09-05 17:35:28.000",
+    "dateDernierUpdateEnfants": "2026-11-30 12:49:45.000",
     "phase_competitionId": "30813"
    },
    {
