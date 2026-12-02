@@ -42,6 +42,10 @@ TEAMS = [
     # Sud Yvelines : uniquement les équipes (U15M) et (U15M1) — pas (U15M2)
     {'match': re.compile(r'SUD\s+YVELINES\s+HB\s+LE\s+PERRAY\s+RAMBOUILLET\s+\(U15M1?\)', re.I),
      'nom': 'SUD YVELINES HB LE PERRAY RAMBOUILLET (U15M)'},
+    # autres équipes de la poule 3°/4° div (utiles au modèle Elo et à la force des adversaires)
+    {'match': re.compile(r'TRAPPES\s+MONTIGNY', re.I), 'nom': 'SQY HB TRAPPES MONTIGNY (U15M3)'},
+    {'match': re.compile(r'GARGENVILLE', re.I), 'nom': 'CO GARGENVILLE'},
+    {'match': re.compile(r'MANTES\s+LA\s+VILLE', re.I), 'nom': 'CA MANTES LA VILLE / HBC ROSNY (U15M)'},
 ]
 
 def first_poules(c):

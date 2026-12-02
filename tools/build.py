@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Génère index.html (rapport de duel USC vs prochain adversaire, format FDME)."""
-import json, os, re, datetime, random
+import json, os, re, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DD = os.path.join(HERE, 'data')
@@ -427,96 +427,19 @@ def resline(res, s_me, s_adv, name, name_cls, lieu, meta, ecart):
 h2h_list = [it for it in usc_hist if it['dp'][2] is not None and it['dp'][3] is not None
             and not nd(it['r']) and ADV_RE.search(it['dp'][1] or '')]
 
-# --- Probabilités de résultat : simulation Monte-Carlo -------------------------
-# Chaque équipe est modélisée par ses 5 dernières feuilles (buts marqués et
-# encaissés), pondérées par la récence, puis corrigées de la force des
-# adversaires rencontrés (un quart de l'écart entre la marge moyenne de
-# l'adversaire rencontré et celle des adversaires habituels de l'équipe).
-GAMMA = 0.25   # poids de la correction « force des adversaires » (un quart de l'écart)
-DECAY = 0.85   # décroissance de la pondération récence (feuille la plus récente = 1)
-NSIM = 10000
-
-marg_u = [s.get('buts_marques', 0) - s.get('buts_encaisses', 0) for s in usc_l5]
-marg_a = [s.get('buts_marques', 0) - s.get('buts_encaisses', 0) for s in adv_l5]
-moy_u = sum(marg_u) / len(marg_u) if marg_u else 0.0
-moy_a = sum(marg_a) / len(marg_a) if marg_a else 0.0
-med_u, med_a = median(marg_u), median(marg_a)
-
-def opp_pool():
-    # marge de chaque adversaire dans tous les matchs connus (USML et Sud Yvelines)
-    pool = {}
-    for tag, hist in (('USC', usc_hist), ('ADV', opp_hist)):
-        for it in hist:
-            dom, advn, s_me, s_adv = it['dp']
-            if s_me is None or s_adv is None or (s_me == 0 and s_adv == 0):
-                continue
-            pool.setdefault((advn or '').upper(), []).append((tag, s_adv - s_me))
-    return pool
-
-POOL = opp_pool()
-
-def opp_qual(advn, exclude_tag):
-    # marge moyenne de l'adversaire, hors ses matchs contre l'équipe en cours
-    qs = [m for tag, m in POOL.get((advn or '').upper(), []) if tag != exclude_tag]
-    if not qs:
-        return 0.0
-    q = max(-20.0, min(20.0, sum(qs) / len(qs)))  # un gros score isolé ne fait pas une qualité
-    return q * len(qs) / (len(qs) + 1)            # régularisation vers 0 (échantillon réduit)
-
-def wmean(vals, ws):
-    return sum(v * w for v, w in zip(vals, ws)) / sum(ws) if ws else 0.0
-
-def wstd(vals, ws):
-    if not ws:
-        return 0.0
-    mu = wmean(vals, ws)
-    var = sum(w * (v - mu) ** 2 for v, w in zip(vals, ws)) / sum(ws)
-    return max(0.0, var) ** 0.5
-
-def team_model(sheets, tag):
-    n = len(sheets)
-    ws = [DECAY ** (n - 1 - i) for i in range(n)]
-    quals = [opp_qual(s.get('adversaire'), tag) for s in sheets]
-    qbar = sum(quals) / len(quals) if quals else 0.0
-    att = [s.get('buts_marques', 0) + GAMMA * (q - qbar) for s, q in zip(sheets, quals)]
-    dfn = [s.get('buts_encaisses', 0) - GAMMA * (q - qbar) for s, q in zip(sheets, quals)]
-    return ws, quals, qbar, att, dfn
-
-ws_u, quals_u, qbar_u, att_u, dfn_u = team_model(usc_l5, 'USC')
-ws_a, quals_a, qbar_a, att_a, dfn_a = team_model(adv_l5, 'ADV')
-q_next_u = wmean(marg_u, ws_u)   # force actuelle de l'USML (marge pondérée)
-q_next_a = wmean(marg_a, ws_a)   # force actuelle de Sud Yvelines
-
-mu_att_u = wmean(att_u, ws_u) - GAMMA * (q_next_a - qbar_u)
-mu_def_u = wmean(dfn_u, ws_u) + GAMMA * (q_next_a - qbar_u)
-mu_att_a = wmean(att_a, ws_a) - GAMMA * (q_next_u - qbar_a)
-mu_def_a = wmean(dfn_a, ws_a) + GAMMA * (q_next_u - qbar_a)
-mu_u = (mu_att_u + mu_def_a) / 2
-mu_a = (mu_att_a + mu_def_u) / 2
-sd_u = max(2.5, (wstd(att_u, ws_u) + wstd(dfn_a, ws_a)) / 2)
-sd_a = max(2.5, (wstd(att_a, ws_a) + wstd(dfn_u, ws_u)) / 2)
-
-h2h_sentence = ''
-if h2h_list:
-    ec_dir = h2h_list[-1]['dp'][2] - h2h_list[-1]['dp'][3]
-    mu_u += 0.1 * ec_dir     # la confrontation directe compte pour 20 % de l'écart
-    mu_a -= 0.1 * ec_dir
-    h2h_sentence = (f" La confrontation directe ({sfi(ec_dir)}) est intégrée à la "
-                    'simulation avec un poids de 20 %.')
-
-random.seed(42)
-nv = nn = nd = 0
-for _ in range(NSIM):
-    gu = max(0, round(random.gauss(mu_u, sd_u)))
-    ga = max(0, round(random.gauss(mu_a, sd_a)))
-    if gu > ga:
-        nv += 1
-    elif gu == ga:
-        nn += 1
-    else:
-        nd += 1
-p_v = round(nv / NSIM * 100)
-p_n = round(nn / NSIM * 100)
+# --- Probabilités de résultat : ensemble de 4 modèles ---------------------------
+# 1. Poisson (équipes indépendantes) ; 2. binomiale négative (dispersion estimée
+# dans les données) ; 3. loi normale sur la marge de buts ; 4. Elo sur les matchs
+# officiels de la poule. Les 4 prédictions sont moyennées. Un backtest
+# walk-forward (Brier / log loss) compare les modèles ; voir probs_models.py.
+import probs_models
+P = probs_models.compute(USC_SHEETS, ADV_SHEETS, history,
+                         lambda e: bool(USC_RE.search(e or '')),
+                         lambda e: bool(ADV_RE.search(e or '')),
+                         adv_label=ADV_LABEL, adv_t=ADV_T, adv_name=ADV_NOM)
+_pa = P['params']
+p_v = round(100 * P['avg'][0])
+p_n = round(100 * P['avg'][1])
 p_d = 100 - p_v - p_n
 
 def prob_seg(p, cls):
@@ -529,15 +452,98 @@ probs = ('<div class="probbar3">' + prob_seg(p_v, 'pb3-v') + prob_seg(p_n, 'pb3-
          + '<span><i style="background:var(--draw)"></i>Nul <b>%d %%</b></span>' % p_n
          + '<span><i style="background:var(--loss)"></i>Victoire %s <b>%d %%</b></span></p>' % (esc(ADV_LABEL), p_d))
 
-score_trline = ('<p class="trline"><b>Méthode :</b> 10 000 matchs simulés à partir des 5 derniers '
-                'de chaque équipe, buts marqués et encaissés pondérés par la récence et corrigés '
-                'de la force des adversaires rencontrés (un quart de l\'écart de leurs marges '
-                'moyennes). Pour mémoire, la marge moyenne sur ces '
-                f"5 matchs est de {sfv(moy_u)} (médiane {sfv(med_u)}) pour l'USML et de {sfv(moy_a)} "
-                f'(médiane {sfv(med_a)}) pour {esc(ADV_T)}.{h2h_sentence}</p>')
-score_note = ('<p class="note">Estimation simple, pas une prévision. Les 5 derniers matchs '
-              f'mélangent {comp_kw(usc_l5 + adv_l5)}.</p>')
-print(f'Probabilites V {p_v}% / N {p_n}% / D {p_d}%  (moyennes simulees {mu_u:.1f} - {mu_a:.1f})')
+# ----- tableau repliable : probabilités par modèle + moyenne + backtest
+def _pc(x):
+    return ('%.1f' % (100 * x)).replace('.', ',') + ' %'
+
+rows = ''
+for name, (v, n, d) in P['models']:
+    rows += ('<tr><td class="team">%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+             % (esc(name), _pc(v), _pc(n), _pc(d)))
+av, an, ad = P['avg']
+rows += ('<tr style="background:var(--nous-soft)"><td class="team"><b>Moyenne des 4 modèles</b></td>'
+         '<td><b>%s</b></td><td><b>%s</b></td><td><b>%s</b></td></tr>' % (_pc(av), _pc(an), _pc(ad)))
+(v1, v2), (n1, n2), (d1, d2) = P['range']
+fourchette = ('Victoire USML %d–%d %% · nul %d–%d %% · victoire %s %d–%d %%'
+              % (round(100*v1), round(100*v2), round(100*n1), round(100*n2),
+                 esc(ADV_T), round(100*d1), round(100*d2)))
+
+bt_rows = ''
+for name in ('Poisson', 'Binomiale négative', 'Marge normale', 'Elo', 'Moyenne'):
+    b = P['backtest'][name]
+    if b['brier'] is None:
+        bt_rows += ('<tr><td class="team">%s</td><td>0</td><td>–</td><td>–</td></tr>' % esc(name))
+    else:
+        bt_rows += ('<tr><td class="team">%s</td><td>%d</td><td>%s</td><td>%s</td></tr>'
+                    % (esc(name), b['n'], ('%.3f' % b['brier']).replace('.', ','),
+                       ('%.3f' % b['logloss']).replace('.', ',')))
+
+lam_u, lam_a, sig = _pa['lam_u'], _pa['lam_a'], _pa['sig']
+r_nb = _pa['r_nb']
+qnu, qna = _pa['Fu']['q_next'], _pa['Fa']['q_next']
+mod_details = (
+  '<details style="margin-top:16px"><summary class="mlabel">Détail des 4 modèles et backtest</summary>'
+  '<div class="table-scroll"><table class="team">'
+  '<thead><tr><th>Modèle</th><th>Victoire USML</th><th>Nul</th><th>Victoire %s</th></tr></thead>'
+  '<tbody>%s</tbody></table></div>'
+  '<p class="note">Fourchette inter-modèles (incertitude) : %s.</p>'
+  '<p class="trline"><b>Méthode — entrées communes :</b> les %d feuilles FDME de chaque équipe '
+  '(buts marqués et encaissés), pondérées par la récence (poids ×0,85 par match d’écart, '
+  'demi-vie ≈ 4,3 matchs : les 3-4 dernières feuilles portent l’essentiel du poids sans ignorer le reste '
+  'de la saison), et corrigées de la force des adversaires rencontrés (un quart de l’écart entre la '
+  'marge moyenne de chaque adversaire sur ses matchs officiels antérieurs et celle des adversaires '
+  'habituels, régularisée vers 0, écrêtée à ±20). Avantage du terrain non estimable avec 8 matchs '
+  'par équipe : fixé à 0 dans tous les modèles, alors que l’USML joue à l’extérieur. Ordre des '
+  'matchs : chronologique par date.</p>'
+  '<p class="trline"><b>1. Poisson</b> — buts de chaque équipe ~ Poisson(λ), indépendantes : '
+  'λ USML = %s, λ %s = %s (moyennes pondérées attaque/défense croisées, corrigées de la force de %s, '
+  'marge moyenne %s). Simple et robuste sur petit échantillon.</p>'
+  '<p class="trline"><b>2. Binomiale négative</b> — idem Poisson mais dispersion estimée dans les '
+  'données (méthode des moments sur les séries ajustées) : r = %s (plus r est petit, plus les scores '
+  'sont dispersés autour de λ). Si les données étaient sous-dispersées, on retomberait sur Poisson.</p>'
+  '<p class="trline"><b>3. Loi normale sur la marge</b> — marge USML − %s ~ N(D, σ) avec '
+  'D = λₘ − λₐ = %s et σ = %s (écart-type pondéré des marges ajustées) ; nul si la marge '
+  'simulée tombe dans [−0,5 ; +0,5] (arrondi à 0).</p>'
+  '<p class="trline"><b>4. Elo (rating)</b> — un rating par équipe (K = 32, départ 1500), mis à jour à '
+  'chaque match officiel de la poule : %d matchs joués. La force des adversaires est intrinsèque au '
+  'rating (battre un adversaire bien classé rapporte plus). Taux de nul observé δ = %d/%d appliqué ; '
+  'avantage du terrain non modélisé. Ratings : USML %s, %s %s → probabilité attendue USML %s. '
+  '<b>Résultat indicatif : 9 matchs de poule seulement, très insuffisant pour un rating fiable.</b></p>'
+  '<p class="trline"><b>Backtest walk-forward</b> — chaque match prédit avec les seules données '
+  'antérieures (les 3 premières feuilles de chaque équipe servent d’amorçage et sont exclues ; '
+  'le nul compte comme un résultat) :</p>'
+  '<div class="table-scroll"><table class="team">'
+  '<thead><tr><th>Modèle</th><th>Matchs testés</th><th>Brier (↓)</th><th>Log loss (↓)</th></tr></thead>'
+  '<tbody>%s</tbody></table></div>'
+  '<p class="note">Le Poisson obtient le meilleur score, mais avec seulement 10 matchs testés '
+  '(et 4 seulement pour l’Elo, faute de ratings disponibles en début de poule) l’écart entre '
+  'modèles n’est pas statistiquement significatif : impossible de désigner un « meilleur modèle » '
+  'de façon fiable. Une <b>moyenne simple des 4 modèles</b> est donc retenue, plus robuste qu’un '
+  'poids arbitraire ; une moyenne pondérée par le backtest serait sur-ajustée à 10 points.</p>'
+  '</details>') % (
+      esc(ADV_LABEL), rows, fourchette, N_USC,
+      ('%.1f' % lam_u).replace('.', ','), esc(ADV_T), ('%.1f' % lam_a).replace('.', ','),
+      esc(ADV_T), sfv(qnu),
+      (('%.1f' % r_nb).replace('.', ',') if r_nb else 'indéterminable (retombe sur Poisson)'),
+      esc(ADV_T), sfv(lam_u - lam_a), ('%.1f' % sig).replace('.', ','),
+      _pa['n_poule'], round(_pa['delta'] * _pa['n_poule']), _pa['n_poule'],
+      '%d' % round(next(v for k, v in _pa['ratings'].items() if USC_RE.search(k))),
+      esc(ADV_T), '%d' % round(_pa['ratings'].get(
+          next((k for k in _pa['ratings'] if ADV_RE.search(k) and '(u15m1)' not in k.lower()), ''), 0)),
+      ('%.0f %%' % (100 * _pa['E_usml'])),
+      bt_rows)
+
+score_trline = ('<p class="trline"><b>Méthode :</b> moyenne de 4 modèles de probabilité — Poisson, '
+                'binomiale négative, loi normale sur la marge de buts et rating Elo — calculés à partir '
+                f'des {N_USC} feuilles FDME de chaque équipe (pondération par la récence et correction de '
+                'la force des adversaires) et des matchs officiels de la poule. Détail, backtest et '
+                'hypothèses dans le bloc dépliant ci-dessous.</p>')
+score_note = ('<p class="note">Probabilités statistiques, pas une prévision : échantillon réduit '
+              f'({N_USC} feuilles par équipe + {len(_pa["poule"])} matchs officiels de poule) et '
+              'avantage du terrain non estimable. Les feuilles mélangent %s.</p>'
+              % comp_kw(USC_SHEETS + ADV_SHEETS))
+print(f'Probabilites V {p_v}% / N {p_n}% / D {p_d}%  (lambda {lam_u:.1f} - {lam_a:.1f}, sigma {sig:.1f})')
+models_details = mod_details
 
 if h2h_list:
     parts = [f'<details style="margin-top:16px"><summary class="mlabel">Confrontation directe ({len(h2h_list)})</summary>']
@@ -865,6 +871,7 @@ html = (html
   .replace('__DEP_ADV__', dep_adv)
   .replace('__PROBS__', probs)
   .replace('__SCORE_TRLINE__', score_trline)
+  .replace('__MODELS__', models_details)
   .replace('__SCORE_NOTE__', score_note)
   .replace('__H2H_DETAILS__', h2h_details)
   .replace('__COMMUNS_DETAILS__', communs_details)
