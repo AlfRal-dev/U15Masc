@@ -448,9 +448,9 @@ def prob_seg(p, cls):
 
 probs = ('<div class="probbar3">' + prob_seg(p_v, 'pb3-v') + prob_seg(p_n, 'pb3-n')
          + prob_seg(p_d, 'pb3-d') + '</div>\n    <p class="problegend">'
-         + '<span><i style="background:var(--win)"></i>Victoire USML <b>%d %%</b></span>' % p_v
+         + '<span><i style="background:var(--win)"></i>Victoire <b>%d %%</b></span>' % p_v
          + '<span><i style="background:var(--draw)"></i>Nul <b>%d %%</b></span>' % p_n
-         + '<span><i style="background:var(--loss)"></i>Victoire %s <b>%d %%</b></span></p>' % (esc(ADV_LABEL), p_d))
+         + '<span><i style="background:var(--loss)"></i>Défaite <b>%d %%</b></span></p>' % p_d)
 
 # ----- tableau repliable : probabilités par modèle + moyenne + backtest
 def _pc(x):
@@ -464,9 +464,9 @@ av, an, ad = P['avg']
 rows += ('<tr style="background:var(--nous-soft)"><td class="team"><b>Moyenne des 4 modèles</b></td>'
          '<td><b>%s</b></td><td><b>%s</b></td><td><b>%s</b></td></tr>' % (_pc(av), _pc(an), _pc(ad)))
 (v1, v2), (n1, n2), (d1, d2) = P['range']
-fourchette = ('Victoire USML %d–%d %% · nul %d–%d %% · victoire %s %d–%d %%'
+fourchette = ('Victoire %d–%d %% · nul %d–%d %% · défaite %d–%d %%'
               % (round(100*v1), round(100*v2), round(100*n1), round(100*n2),
-                 esc(ADV_T), round(100*d1), round(100*d2)))
+                 round(100*d1), round(100*d2)))
 
 bt_rows = ''
 for name in ('Poisson', 'Binomiale négative', 'Marge normale', 'Elo', 'Moyenne'):
@@ -484,7 +484,7 @@ qnu, qna = _pa['Fu']['q_next'], _pa['Fa']['q_next']
 mod_details = (
   '<details style="margin-top:16px"><summary class="mlabel">Détail des 4 modèles et backtest</summary>'
   '<div class="table-scroll"><table class="team">'
-  '<thead><tr><th>Modèle</th><th>Victoire USML</th><th>Nul</th><th>Victoire %s</th></tr></thead>'
+  '<thead><tr><th>Modèle</th><th>Victoire</th><th>Nul</th><th>Défaite</th></tr></thead>'
   '<tbody>%s</tbody></table></div>'
   '<p class="note">Fourchette inter-modèles (incertitude) : %s.</p>'
   '<p class="trline"><b>Méthode — entrées communes :</b> les %d feuilles FDME de chaque équipe '
@@ -521,7 +521,7 @@ mod_details = (
   'de façon fiable. Une <b>moyenne simple des 4 modèles</b> est donc retenue, plus robuste qu’un '
   'poids arbitraire ; une moyenne pondérée par le backtest serait sur-ajustée à 10 points.</p>'
   '</details>') % (
-      esc(ADV_LABEL), rows, fourchette, N_USC,
+      rows, fourchette, N_USC,
       ('%.1f' % lam_u).replace('.', ','), esc(ADV_T), ('%.1f' % lam_a).replace('.', ','),
       esc(ADV_T), sfv(qnu),
       (('%.1f' % r_nb).replace('.', ',') if r_nb else 'indéterminable (retombe sur Poisson)'),
