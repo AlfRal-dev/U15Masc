@@ -12,11 +12,15 @@ history = json.load(open(hist_json)) if os.path.exists(hist_json) else {}
 
 TEAM_ID = '1846931'   # USC MAISONS-LAFFITTE HB
 USC_LABEL = 'USML'
-ADV_LABEL = 'Sud Yvelines HB'
-ADV_T = 'Sud Yvelines'
-ADV_NOM = 'SUD YVELINES HB LE PERRAY RAMBOUILLET (U15M)'
-ADV_RE = re.compile(r'SUD\s+YVELINES\s+HB', re.I)
-USC_RE = re.compile(r'USC MAISONS', re.I)
+# Adversaire : détection automatique du prochain match de poule sans score
+# (tools/adv.py, d'après data/rencontres.json) ; libellés dérivés automatiquement.
+import adv
+ADV_NOM = adv.next_opponent() or adv.FALLBACK_ADV
+ADV_RE = re.compile(adv.match_src(ADV_NOM), re.I)
+# libellé sur les feuilles FDME (sans suffixe d'équipe), pour venue_split
+ADV_FDM_RE = re.compile(adv.fdm_src(ADV_NOM), re.I)
+ADV_LABEL, ADV_T = adv.pretty(ADV_NOM)
+USC_RE = adv.USC_RE
 MOIS = {'1':'janvier','2':'février','3':'mars','4':'avril','5':'mai','6':'juin','7':'juillet',
         '8':'août','9':'septembre','10':'octobre','11':'novembre','12':'décembre'}
 JOURS = {0:'lundi',1:'mardi',2:'mercredi',3:'jeudi',4:'vendredi',5:'samedi',6:'dimanche'}
@@ -749,7 +753,7 @@ def venue_split(sheets):
     dom, ext = [], []
     for s in sheets:
         rec = (s.get('score') or [' ', ' '])[0]
-        (dom if (USC_RE.search(rec) or ADV_RE.search(rec)) else ext).append(s)
+        (dom if (USC_RE.search(rec) or ADV_FDM_RE.search(rec)) else ext).append(s)
     return dom, ext
 
 def side_avg(sheets, k):

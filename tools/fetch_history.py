@@ -35,18 +35,30 @@ COMPS = [
     {'libelle':'U15 MASCULINS','type':'DEPARTEMENTAL','id':'32350'},
     {'libelle':'U15 MASCULINS COUPE DES YVELINES','type':'DEPARTEMENTAL','id':'33743'},
 ]
-TEAMS = [
-    {'match': re.compile(r'MAISONS[- ]LAFFITTE', re.I), 'nom': 'USC MAISONS-LAFFITTE HB'},
-    {'match': re.compile(r'VERSAILLES', re.I), 'nom': 'VERSAILLES HBC (3)'},
-    {'match': re.compile(r'BOUCLE DE SEINE', re.I), 'nom': 'HB BOUCLE DE SEINE 78  (2)'},
-    # Sud Yvelines : uniquement les équipes (U15M) et (U15M1) — pas (U15M2)
-    {'match': re.compile(r'SUD\s+YVELINES\s+HB\s+LE\s+PERRAY\s+RAMBOUILLET\s+\(U15M1?\)', re.I),
-     'nom': 'SUD YVELINES HB LE PERRAY RAMBOUILLET (U15M)'},
-    # autres équipes de la poule 3°/4° div (utiles au modèle Elo et à la force des adversaires)
-    {'match': re.compile(r'TRAPPES\s+MONTIGNY', re.I), 'nom': 'SQY HB TRAPPES MONTIGNY (U15M3)'},
-    {'match': re.compile(r'GARGENVILLE', re.I), 'nom': 'CO GARGENVILLE'},
-    {'match': re.compile(r'MANTES\s+LA\s+VILLE', re.I), 'nom': 'CA MANTES LA VILLE / HBC ROSNY (U15M)'},
-]
+
+# Équipes suivies : automatique.
+#  - toutes les équipes de la poule (rencontres.json, produit par fetch_matches.py) ;
+#  - plus les équipes déjà présentes dans history.json (adversaires hors poule
+#    rencontrés par l'USC, ex. coupe/DHN : utiles à la force des adversaires) ;
+#  - pour une équipe (U15M), la variante (U15M1) du même club est aussi suivie
+#    (jamais (U15M2), autre sélection) — voir adv.match_src.
+import adv as _adv
+_lbls = []
+_ren = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'rencontres.json')
+if os.path.exists(_ren):
+    for _r in json.load(open(_ren)):
+        for _k in ('equipe1Libelle', 'equipe2Libelle'):
+            _l = (_r.get(_k) or '').strip()
+            if _l and _l not in _lbls:
+                _lbls.append(_l)
+_h = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'history.json')
+if os.path.exists(_h):
+    for _l in json.load(open(_h)):
+        if _l and _l not in _lbls:
+            _lbls.append(_l)
+if not _lbls:
+    _lbls = [_adv.FALLBACK_ADV]
+TEAMS = [{'match': re.compile(_adv.match_src(_l), re.I), 'nom': _l} for _l in _lbls]
 
 def first_poules(c):
     base = {'ext_saison_id': SEASON, 'url_competition_type': c['type'].lower(), 'url_competition': slugify(c['libelle'], c['id'])}

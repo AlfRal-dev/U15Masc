@@ -350,11 +350,13 @@ def main():
     history = json.load(open(os.path.join(DD, 'history.json')))
     usc_sheets = sorted(st['USC'], key=lambda s: s.get('date') or '')
     adv_sheets = sorted(st['ADV'], key=lambda s: s.get('date') or '')
-    usc_pred = lambda e: bool(re.search(r'USC MAISONS', e or '', re.I))
-    adv_pred = lambda e: bool(re.search(r'SUD\s+YVELINES\s+HB', e or '', re.I))
+    import adv
+    adv_nom = adv.next_opponent() or adv.FALLBACK_ADV
+    usc_pred = lambda e: bool(adv.USC_RE.search(e or ''))
+    adv_pred = lambda e: bool(re.search(adv.match_src(adv_nom), e or '', re.I))
+    adv_label, adv_t = adv.pretty(adv_nom)
     P = compute(usc_sheets, adv_sheets, history, usc_pred, adv_pred,
-                adv_label='Sud Yvelines HB', adv_t='Sud Yvelines',
-                adv_name='SUD YVELINES HB LE PERRAY RAMBOUILLET (U15M)')
+                adv_label=adv_label, adv_t=adv_t, adv_name=adv_nom)
 
     pa = P['params']
     print('=== ENTRÉES ===')

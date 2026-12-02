@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""Télécharge et agrège les feuilles de match (FDME) de l'USC et de l'adversaire suivant (Sud Yvelines HB Le Perray Rambouillet)."""
+"""Télécharge et agrège les feuilles de match (FDME) de l'USC et du prochain
+adversaire (détecté automatiquement dans data/rencontres.json, voir adv.py)."""
 import json, os, re, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DD = os.path.join(HERE, 'data')
 from pypdf import PdfReader
 
+import adv
+
 history = json.load(open(os.path.join(DD, 'history.json')))
 
-USC_RE = re.compile(r'USC MAISONS', re.I)
-# Libellés des rencontres FFHB (avec suffixe d'équipe) : uniquement (U15M) et (U15M1),
-# pas (U15M2) qui est une autre sélection du club.
-ADV_RE = re.compile(r'SUD\s+YVELINES\s+HB\s+LE\s+PERRAY\s+RAMBOUILLET\s+\(U15M1?\)', re.I)
+USC_RE = adv.USC_RE
+# Prochain adversaire : détection automatique (1er match de la poule sans score).
+ADV_NOM = adv.next_opponent() or adv.FALLBACK_ADV
+# Libellés des rencontres FFHB : pour une équipe (U15M), la variante (U15M1) du
+# même club est acceptée, pas (U15M2) qui est une autre sélection du club.
+ADV_RE = re.compile(adv.match_src(ADV_NOM), re.I)
 # Libellé sur la feuille FDME (sans suffixe d'équipe)
-ADV_FDM_RE = re.compile(r'SUD\s+YVELINES\s+HB', re.I)
+ADV_FDM_RE = re.compile(adv.fdm_src(ADV_NOM), re.I)
 
 # Joueurs qui ont quitté l'effectif USC : toutes leurs actions (buts, 2', avertissements,
 # arrêts) sont retirées des statistiques de l'équipe. Comparaison en majuscules.
@@ -251,4 +256,4 @@ for code, side in sorted(codes.items()):
           'sup', stats['buts_sup_num'], 'inf', stats['buts_inf_num'])
 
 json.dump(result, open(os.path.join(DD, 'fdm_stats.json'), 'w'), ensure_ascii=False, indent=1)
-print('feuilles USC:', len(result['USC']), '/ Sud Yvelines HB:', len(result['ADV']))
+print('feuilles USC:', len(result['USC']), '/', adv.pretty(ADV_NOM)[0] + ':', len(result['ADV']))
