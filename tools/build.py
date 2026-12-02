@@ -549,7 +549,7 @@ if h2h_list:
         parts.append(resline(res_u, s_me, s_adv, 'USML', 'var(--nous)',
                              'Domicile' if dom else 'Extérieur', meta, ec_txt(s_me - s_adv)))
         parts.append(resline(INV[res_u], s_adv, s_me, esc(ADV_T), 'var(--eux)',
-                             'Domicile' if dom else 'Extérieur', meta, ec_txt(s_adv - s_me)))
+                             'Extérieur' if dom else 'Domicile', meta, ec_txt(s_adv - s_me)))
     parts.append('    </details>')
     h2h_details = '\n      '.join(parts)
 else:
@@ -581,9 +581,9 @@ if communs:
                 parts.append(resline(res_letter(it['dp']), s_me, s_adv, 'USML', 'var(--nous)',
                                      'Domicile' if dom else 'Extérieur', meta, ec_txt(s_me - s_adv)))
             else:
-                res_a = INV[res_letter(it['dp'])]
-                parts.append(resline(res_a, s_adv, s_me, esc(ADV_T), 'var(--eux)',
-                                     'Domicile' if dom else 'Extérieur', meta, ec_txt(s_adv - s_me)))
+                # dp est ici du point de vue de l'adversaire : son résultat, son score en premier
+                parts.append(resline(res_letter(it['dp']), s_me, s_adv, esc(ADV_T), 'var(--eux)',
+                                     'Domicile' if dom else 'Extérieur', meta, ec_txt(s_me - s_adv)))
     parts.append('\n      <p class="note">Très peu de matchs : à nuancer, et les lieux diffèrent selon les équipes.</p>\n    </details>')
     communs_details = ''.join(parts)
 else:

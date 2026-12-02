@@ -9,7 +9,11 @@ from pypdf import PdfReader
 history = json.load(open(os.path.join(DD, 'history.json')))
 
 USC_RE = re.compile(r'USC MAISONS', re.I)
-ADV_RE = re.compile(r'SUD\s+YVELINES\s+HB', re.I)
+# Libellés des rencontres FFHB (avec suffixe d'équipe) : uniquement (U15M) et (U15M1),
+# pas (U15M2) qui est une autre sélection du club.
+ADV_RE = re.compile(r'SUD\s+YVELINES\s+HB\s+LE\s+PERRAY\s+RAMBOUILLET\s+\(U15M1?\)', re.I)
+# Libellé sur la feuille FDME (sans suffixe d'équipe)
+ADV_FDM_RE = re.compile(r'SUD\s+YVELINES\s+HB', re.I)
 
 # Joueurs qui ont quitté l'effectif USC : toutes leurs actions (buts, 2', avertissements,
 # arrêts) sont retirées des statistiques de l'équipe. Comparaison en majuscules.
@@ -230,8 +234,8 @@ for code, side in sorted(codes.items()):
     if label is not None:
         side = 'USC'
     elif side == 'ADV':
-        cands = [c for c in both if ADV_RE.search(c)]
-        label = next((c for c in cands if ADV_RE.search(c)), cands[0] if cands else None)
+        cands = [c for c in both if ADV_FDM_RE.search(c)]
+        label = next((c for c in cands if ADV_FDM_RE.search(c)), cands[0] if cands else None)
     if label not in both:
         print(code, 'équipe non trouvée sur la feuille:', both); continue
     stats = compute(st, label)

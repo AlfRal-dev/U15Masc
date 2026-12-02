@@ -39,7 +39,9 @@ TEAMS = [
     {'match': re.compile(r'MAISONS[- ]LAFFITTE', re.I), 'nom': 'USC MAISONS-LAFFITTE HB'},
     {'match': re.compile(r'VERSAILLES', re.I), 'nom': 'VERSAILLES HBC (3)'},
     {'match': re.compile(r'BOUCLE DE SEINE', re.I), 'nom': 'HB BOUCLE DE SEINE 78  (2)'},
-    {'match': re.compile(r'SUD\s+YVELINES', re.I), 'nom': 'SUD YVELINES HB LE PERRAY RAMBOUILLET (U15M)'},
+    # Sud Yvelines : uniquement les équipes (U15M) et (U15M1) — pas (U15M2)
+    {'match': re.compile(r'SUD\s+YVELINES\s+HB\s+LE\s+PERRAY\s+RAMBOUILLET\s+\(U15M1?\)', re.I),
+     'nom': 'SUD YVELINES HB LE PERRAY RAMBOUILLET (U15M)'},
 ]
 
 def first_poules(c):
