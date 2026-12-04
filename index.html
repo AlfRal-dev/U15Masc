@@ -106,6 +106,24 @@ footer a{color:var(--nous)}
 .problegend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 4px;font-size:.9rem;color:var(--ink-soft)}
 .problegend b{color:var(--ink)}
 .problegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.problegend small{font-size:.78rem}
+.verdict{font-size:1rem;margin:0 0 10px}
+/* dot plot : probabilité de victoire modèle par modèle */
+.mdots{margin:14px 0 4px}
+.mdrow{display:grid;grid-template-columns:150px 1fr 58px;align-items:center;font-size:.85rem}
+.mdn{color:var(--ink-soft)}
+.mdv{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.mdt{position:relative;height:26px}
+.mdt::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.mdband{position:absolute;top:0;bottom:0;background:var(--nous-soft);opacity:.7}
+.mdhalf{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink-soft);opacity:.6}
+.mdd{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--nous);border:2px solid var(--card);box-sizing:content-box}
+.mdavg .mdn,.mdavg .mdv{font-weight:800}
+.mdavg .mdd{background:var(--ink)}
+.mdax .mdt{height:20px}
+.mdax .mdt::before{display:none}
+.mdax em{position:absolute;top:4px;white-space:nowrap;transform:translateX(-50%);font-style:normal;font-size:.7rem;color:var(--ink-soft)}
+@media(max-width:700px){.mdrow{grid-template-columns:110px 1fr 52px}}
 
 .fold>details>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
 .fold>details>summary::-webkit-details-marker{display:none}
@@ -187,11 +205,16 @@ footer a{color:var(--nous)}
 
   <section class="card prob">
     <h3>Probabilités de résultat</h3>
-    <div class="probbar3"><span class="pb3 pb3-v" style="width:49%">49 %</span><span class="pb3 pb3-n" style="width:6%"></span><span class="pb3 pb3-d" style="width:45%">45 %</span></div>
-    <p class="problegend"><span><i style="background:var(--win)"></i>Victoire <b>49 %</b></span><span><i style="background:var(--draw)"></i>Nul <b>6 %</b></span><span><i style="background:var(--loss)"></i>Défaite <b>45 %</b></span></p>
-    <p class="trline"><b>Méthode :</b> moyenne de 4 modèles de probabilité — Poisson, binomiale négative, loi normale sur la marge de buts et rating Elo — calculés à partir des 8 feuilles FDME de chaque équipe (pondération par la récence et correction de la force des adversaires) et des matchs officiels de la poule. Détail, backtest et hypothèses dans le bloc dépliant ci-dessous.</p>
-    <p class="note">Probabilités statistiques, pas une prévision : échantillon réduit (8 feuilles par équipe + 9 matchs officiels de poule) et avantage du terrain non estimable. Les feuilles mélangent DHN, poule et coupe.</p>
-<details style="margin-top:16px"><summary class="mlabel">Détail des 4 modèles et backtest</summary><div class="table-scroll"><table class="team"><thead><tr><th>Modèle</th><th>Victoire</th><th>Nul</th><th>Défaite</th></tr></thead><tbody><tr><td class="team">Poisson</td><td>51,1 %</td><td>5,3 %</td><td>43,6 %</td></tr><tr><td class="team">Binomiale négative</td><td>50,6 %</td><td>3,2 %</td><td>46,1 %</td></tr><tr><td class="team">Marge normale</td><td>50,5 %</td><td>2,4 %</td><td>47,0 %</td></tr><tr><td class="team">Elo</td><td>44,5 %</td><td>11,1 %</td><td>44,3 %</td></tr><tr style="background:var(--nous-soft)"><td class="team"><b>Moyenne des 4 modèles</b></td><td><b>49,2 %</b></td><td><b>5,5 %</b></td><td><b>45,3 %</b></td></tr></tbody></table></div><p class="note">Fourchette inter-modèles (incertitude) : Victoire 45–51 % · nul 2–11 % · défaite 44–47 %.</p><p class="trline"><b>Méthode — entrées communes :</b> les 8 feuilles FDME de chaque équipe (buts marqués et encaissés), pondérées par la récence (poids ×0,85 par match d’écart, demi-vie ≈ 4,3 matchs : les 3-4 dernières feuilles portent l’essentiel du poids sans ignorer le reste de la saison), et corrigées de la force des adversaires rencontrés (un quart de l’écart entre la marge moyenne de chaque adversaire sur ses matchs officiels antérieurs et celle des adversaires habituels, régularisée vers 0, écrêtée à ±20). Avantage du terrain non estimable avec 8 matchs par équipe : fixé à 0 dans tous les modèles, alors que l’USML joue à l’extérieur. Ordre des matchs : chronologique par date.</p><p class="trline"><b>1. Poisson</b> — buts de chaque équipe ~ Poisson(λ), indépendantes : λ USML = 29,0, λ Sud Yvelines = 28,3 (moyennes pondérées attaque/défense croisées, corrigées de la force de Sud Yvelines, marge moyenne +2,9). Simple et robuste sur petit échantillon.</p><p class="trline"><b>2. Binomiale négative</b> — idem Poisson mais dispersion estimée dans les données (méthode des moments sur les séries ajustées) : r = 16,2 (plus r est petit, plus les scores sont dispersés autour de λ). Si les données étaient sous-dispersées, on retomberait sur Poisson.</p><p class="trline"><b>3. Loi normale sur la marge</b> — marge USML − Sud Yvelines ~ N(D, σ) avec D = λₘ − λₐ = +0,7 et σ = 16,4 (écart-type pondéré des marges ajustées) ; nul si la marge simulée tombe dans [−0,5 ; +0,5] (arrondi à 0).</p><p class="trline"><b>4. Elo (rating)</b> — un rating par équipe (K = 32, départ 1500), mis à jour à chaque match officiel de la poule : 9 matchs joués. La force des adversaires est intrinsèque au rating (battre un adversaire bien classé rapporte plus). Taux de nul observé δ = 1/9 appliqué ; avantage du terrain non modélisé. Ratings : USML 1545, Sud Yvelines 1544 → probabilité attendue USML 50 %. <b>Résultat indicatif : 9 matchs de poule seulement, très insuffisant pour un rating fiable.</b></p><p class="trline"><b>Backtest walk-forward</b> — chaque match prédit avec les seules données antérieures (les 3 premières feuilles de chaque équipe servent d’amorçage et sont exclues ; le nul compte comme un résultat) :</p><div class="table-scroll"><table class="team"><thead><tr><th>Modèle</th><th>Matchs testés</th><th>Brier (↓)</th><th>Log loss (↓)</th></tr></thead><tbody><tr><td class="team">Poisson</td><td>10</td><td>0,173</td><td>0,337</td></tr><tr><td class="team">Binomiale négative</td><td>10</td><td>0,214</td><td>0,391</td></tr><tr><td class="team">Marge normale</td><td>10</td><td>0,243</td><td>0,425</td></tr><tr><td class="team">Elo</td><td>4</td><td>0,490</td><td>0,833</td></tr><tr><td class="team">Moyenne</td><td>10</td><td>0,230</td><td>0,433</td></tr></tbody></table></div><p class="note">Le Poisson obtient le meilleur score, mais avec seulement 10 matchs testés (et 4 seulement pour l’Elo, faute de ratings disponibles en début de poule) l’écart entre modèles n’est pas statistiquement significatif : impossible de désigner un « meilleur modèle » de façon fiable. Une <b>moyenne simple des 4 modèles</b> est donc retenue, plus robuste qu’un poids arbitraire ; une moyenne pondérée par le backtest serait sur-ajustée à 10 points.</p></details>
+    <div class="probbar3"><span class="pb3 pb3-v" style="width:49%">49 %</span><span class="pb3 pb3-n" style="width:6%" title="Nul : 6 % en moyenne (2 à 11 % selon le modèle)"></span><span class="pb3 pb3-d" style="width:45%">45 %</span></div>
+    <p class="problegend"><span><i style="background:var(--win)"></i>Victoire <b>49 %</b></span><span><i style="background:var(--draw)"></i>Nul <b>6 %</b> <small>(2 à 11 % selon le modèle, Elo est le plus haut)</small></span><span><i style="background:var(--loss)"></i>Défaite <b>45 %</b></span></p>
+    <details class="mdots" open><summary class="mlabel">Probabilité de victoire USML, modèle par modèle</summary>
+      <div role="img" aria-label="Probabilité de victoire de l'USML : Poisson 51,1 %, Binomiale négative 50,6 %, Marge normale 50,5 %, Elo 44,5 %, moyenne 49,2 %.">
+      <div class="mdrow"><span class="mdn">Poisson</span><span class="mdt"><i class="mdband" style="left:30.3%;width:43.9%"></i><i class="mdhalf" style="left:66.7%"></i><b class="mdd" style="left:74.2%" title="Poisson : 51,1 %"></b></span><span class="mdv">51,1 %</span></div><div class="mdrow"><span class="mdn">Binomiale négative</span><span class="mdt"><i class="mdband" style="left:30.3%;width:43.9%"></i><i class="mdhalf" style="left:66.7%"></i><b class="mdd" style="left:70.8%" title="Binomiale négative : 50,6 %"></b></span><span class="mdv">50,6 %</span></div><div class="mdrow"><span class="mdn">Marge normale</span><span class="mdt"><i class="mdband" style="left:30.3%;width:43.9%"></i><i class="mdhalf" style="left:66.7%"></i><b class="mdd" style="left:70.2%" title="Marge normale : 50,5 %"></b></span><span class="mdv">50,5 %</span></div><div class="mdrow"><span class="mdn">Elo</span><span class="mdt"><i class="mdband" style="left:30.3%;width:43.9%"></i><i class="mdhalf" style="left:66.7%"></i><b class="mdd" style="left:30.3%" title="Elo : 44,5 %"></b></span><span class="mdv">44,5 %</span></div><div class="mdrow mdavg"><span class="mdn">Moyenne</span><span class="mdt"><i class="mdband" style="left:30.3%;width:43.9%"></i><i class="mdhalf" style="left:66.7%"></i><b class="mdd" style="left:61.3%" title="Moyenne : 49,2 %"></b></span><span class="mdv">49,2 %</span></div>
+      <div class="mdrow mdax"><span></span><span class="mdt"><em style="left:0%">40 %</em><em style="left:20%">43 %</em><em style="left:40%">46 %</em><em style="left:60%">49 %</em><em style="left:80%">52 %</em><em style="left:100%">55 %</em></span><span></span></div>
+      </div>
+    </details>
+    <p class="trline"><b>Méthode :</b> moyenne de 4 modèles (Poisson, binomiale négative, loi normale sur la marge de buts, Elo) appliqués aux 8 feuilles de Sud Yvelines, aux 8 feuilles de l'USML et aux 9 matchs officiels de la poule, avec pondération par la récence et correction de la force des adversaires.</p>
+    <p class="note">Probabilités statistiques, pas une prévision : échantillon réduit (8 matches pour Sud Yvelines, 8 pour l'USML, 9 matchs de poule), avantage du terrain non estimable, feuilles mêlant DHN, poule et coupe.</p>
 <details style="margin-top:16px"><summary class="mlabel">Confrontation directe (0)</summary>
       <p class="note">Aucune confrontation directe trouvée dans les données (poule, DHN, coupe).</p>
     </details>
@@ -206,12 +229,15 @@ footer a{color:var(--nous)}
   <section class="card brief">
     <h3>Briefing avant match</h3>
     <ol>
-      <li><b class="n" style="color:var(--nous)">Bien démarrer et tenir le début :</b> notre meilleure tranche est 10–15′ (+1,9), mais Sud Yvelines est le plus fort entre 0 et 5′ (+1,9). Pas de cadeau dans les cinq premières minutes.</li>
-      <li><b style="color:var(--nous)">Rester calmes :</b> 2,8 sanctions de 2′ par match pour nous, 1,5 pour eux. Chaque exclusion nous coûte plus cher qu'à eux.</li>
-      <li><b style="color:var(--eux)">Stopper Brun Guillemain Augustin :</b> 30 % des buts de Sud Yvelines, 9,0 par match. Le suivant, Abes Mael, n'en fait que 18 %.</li>
-      <li><b style="color:var(--nous)">S'appuyer sur William Boyer :</b> 15,6 arrêts par match contre 12,9 pour leurs gardiens, c'est notre plus gros avantage.</li>
-      <li><b>Garder confiance :</b> nous restons sur 5 victoires, et Sud Yvelines a perdu 1 de ses 5 derniers matchs. Ils sont battables.</li>
+      <li><b class="n" style="color:var(--nous)">Bien démarrer et tenir le début :</b> Sud Yvelines est à son meilleur entre 0 et 5′ (+1,9), alors que notre début est neutre (-0,1). Notre meilleure tranche est 10–15′ (+1,9). Pas de cadeau dans les cinq premières minutes.</li>
+      <li><b style="color:var(--nous)">Être devant à la pause :</b> Sud Yvelines a gagné 4 matchs sur 4 en menant à la pause, et 0 sur 3 en étant mené. Il gagne en moyenne 1,1 but de plus en 2e mi-temps : ne pas leur laisser l'avance au repos.</li>
+      <li><b style="color:var(--nous)">Rester calmes :</b> 2,8 sanctions de 2′ par match pour nous, 1,5 pour eux. Devriese Alister (5) et Bidault Valentin (4) en concentrent 41 %. Chaque exclusion nous coûte plus cher qu'à eux.</li>
+      <li><b style="color:var(--eux)">Stopper Brun Guillemain Augustin :</b> 30 % des buts de Sud Yvelines, 9,0 par match. Le suivant, Abes Mael, n'en fait que 18 % et réussit 57 % de ses tirs, contre 71 % pour Brun Guillemain Augustin (102 tirs) : si l'aide défensive doit aller quelque part, c'est sur Brun Guillemain Augustin, et on peut laisser tirer Abes Mael.</li>
+      <li><b style="color:var(--nous)">S'appuyer sur William Boyer :</b> 15,6 arrêts par match contre 12,9 pour leurs gardiens (38 % d'arrêt contre 34 %), c'est notre plus gros avantage.</li>
+      <li><b>Garder confiance :</b> nous marquons 31,0 buts par match contre 29,8 pour eux, et nous restons sur 5 victoires (aucune défaite). Sud Yvelines a perdu 1 de ses 5 derniers matchs. Ils sont battables.</li>
+      <li><b>Ne pas paniquer si ça tourne :</b> leur plus longue série moyenne par match est de 4,1 buts, et leurs temps morts ne les relancent pas (-0,1 but dans les 5 minutes qui suivent). Leurs séries restent courtes : pas besoin de changer de plan à la première série.</li>
     </ol>
+    <p class="note">Éléments tirés de « Tendances de Sud Yvelines » (8 feuilles). Petits échantillons : 3 matchs menés à la pause, 14 temps morts de Sud Yvelines. Ce sont des tendances, pas des règles.</p>
   </section>
 
   <section class="card">
@@ -237,6 +263,28 @@ footer a{color:var(--nous)}
   </section>
 
   <section class="card fold"><details>
+    <summary><h3>Tendances de Sud Yvelines</h3></summary>
+    <div class="mlabel">Efficacité de tir de leurs 6 meilleurs buteurs</div>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th class="team-h">Joueur</th><th>Buts</th><th>Tirs</th><th>Réussite</th><th>Dont 7m</th></tr></thead>
+      <tbody>
+<tr><td class="team">Brun Guillemain Augustin</td><td>72</td><td>102</td><td><b>71 %</b></td><td>5</td></tr>
+        <tr><td class="team">Abes Mael</td><td>42</td><td>74</td><td><b>57 %</b></td><td>3</td></tr>
+        <tr><td class="team">Retif Mael</td><td>25</td><td>36</td><td><b>69 %</b></td><td>0</td></tr>
+        <tr><td class="team">Thomas Joan</td><td>21</td><td>30</td><td><b>70 %</b></td><td>3</td></tr>
+        <tr><td class="team">Beaudoux Timeo</td><td>17</td><td>29</td><td><b>59 %</b></td><td>4</td></tr>
+        <tr><td class="team">Martinez Leo</td><td>16</td><td>31</td><td><b>52 %</b></td><td>0</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="trline"><b>Temps morts :</b> Sud Yvelines en prend 1,8 par match, vers la 25e minute, avec une marge moyenne de -0,5. Leur écart ne s'améliore pas ensuite (-0,1 but sur les 5 minutes suivantes). Leurs adversaires en prennent 1,5 par match, en général quand ils sont menés de 6,3 buts, et l'écart bouge peu après (+0,3 pour Sud Yvelines).</p>
+    <p class="trline"><b>Séries de buts d'affilée :</b> la plus longue série par match est de 4,1 buts pour Sud Yvelines et de 3,1 contre eux. Séries de 5 buts ou plus : 5 marquées (3 en 1re mi-temps, 2 en 2e) et 5 encaissées (3 et 2). Pas de profil de grosses séries.</p>
+    <p class="trline"><b>Mi-temps :</b> menant à la pause, Sud Yvelines a gagné ses 4 matchs. Mené à la pause, il n'en a gagné aucun sur 3 (Houdan deux fois et Mantaise). Écart moyen gagné en 2e mi-temps : +1,1 but.</p>
+    <p class="note">Calculé sur les 8 feuilles de la 1re équipe, à partir du déroulé minute par minute. Tirs = buts + tirs ratés ou arrêtés. 2 matchs (Houdan 27/09, Gargenville 27/09) se jouaient en 2 x 15 min, les autres en 2 x 25 min. Les matchs avec score à la pause sont peu nombreux (7) : ce sont des tendances, pas des règles.</p>
+  </details></section>
+
+  <section class="card fold"><details>
     <summary><h3>Gardiens</h3></summary>
     <div class="table-scroll">
     <table>
@@ -257,20 +305,17 @@ footer a{color:var(--nous)}
   </details></section>
 
   <section class="card fold"><details>
-    <summary><h3>Discipline (moy. / match)</h3></summary>
+    <summary><h3>Discipline</h3></summary>
     <div class="table-scroll">
     <table>
       <thead><tr><th class="team-h">&nbsp;</th><th>USML</th><th>Sud Yvelines HB</th></tr></thead>
       <tbody>
-<tr><td class="team">2' reçues</td><td><b>2,8</b></td><td><b>1,5</b></td></tr><tr><td class="team">2' données</td><td><b>2,0</b></td><td><b>2,2</b></td></tr><tr><td class="team">7m marqués</td><td><b>1,8</b></td><td><b>2,0</b></td></tr><tr><td class="team">7m subis</td><td><b>2,1</b></td><td><b>1,2</b></td></tr><tr><td class="team">Écart net en supériorité</td><td><b>+0,2</b></td><td><b>+0,2</b></td></tr><tr><td class="team">Écart net en infériorité</td><td><b>-0,1</b></td><td><b>0,0</b></td></tr>
+<tr><td class="team">2' reçues</td><td><b>2,8</b></td><td><b>1,5</b></td></tr><tr><td class="team">2' données</td><td><b>2,0</b></td><td><b>2,2</b></td></tr><tr><td class="team">7m marqués</td><td><b>1,8</b></td><td><b>2,0</b></td></tr><tr><td class="team">7m subis</td><td><b>2,1</b></td><td><b>1,2</b></td></tr><tr><td class="team">Écart net en supériorité (par exclusion)</td><td><b>+0,4</b></td><td><b>+0,4</b></td></tr><tr><td class="team">Écart net en infériorité (par exclusion)</td><td><b>-0,6</b></td><td><b>-1,1</b></td></tr>
       </tbody>
     </table>
     </div>
-    <p class="note">L'USML se pénalise plus que son adversaire (2,8 contre 1,5 sanctions de 2' reçues par match).</p>
-  </details></section>
-
-  <section class="card fold"><details>
-    <summary><h3>Sanctions de 2' par joueur (top 3)</h3></summary>
+    <p class="note">L'USML se pénalise plus que son adversaire (2,8 contre 1,5 sanctions de 2' reçues par match). Écart net = différence de buts de l'équipe pendant les 2 minutes qui suivent une exclusion, en moyenne par exclusion (sans franchir la mi-temps).</p>
+    <div class="mlabel" style="margin-top:14px">Sanctions de 2' par joueur (top 3)</div>
     <div class="grid2">
       <div><div class="mlabel" style="color:var(--nous)">USML</div><ol class="plist">
 <li><span class="rank">1</span><span class="nm">Devriese Alister<span class="share"><span class="track"><i style="width:23%"></i></span><em>23 %</em></span></span><span class="pts">5 <small>· 0,6/match</small></span></li><li><span class="rank">2</span><span class="nm">Bidault Valentin<span class="share"><span class="track"><i style="width:18%"></i></span><em>18 %</em></span></span><span class="pts">4 <small>· 0,5/match</small></span></li><li><span class="rank">3</span><span class="nm">Hertel-Andrault Jules<span class="share"><span class="track"><i style="width:18%"></i></span><em>18 %</em></span></span><span class="pts">4 <small>· 0,5/match</small></span></li>

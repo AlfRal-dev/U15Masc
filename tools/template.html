@@ -106,6 +106,24 @@ footer a{color:var(--nous)}
 .problegend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 4px;font-size:.9rem;color:var(--ink-soft)}
 .problegend b{color:var(--ink)}
 .problegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.problegend small{font-size:.78rem}
+.verdict{font-size:1rem;margin:0 0 10px}
+/* dot plot : probabilité de victoire modèle par modèle */
+.mdots{margin:14px 0 4px}
+.mdrow{display:grid;grid-template-columns:150px 1fr 58px;align-items:center;font-size:.85rem}
+.mdn{color:var(--ink-soft)}
+.mdv{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.mdt{position:relative;height:26px}
+.mdt::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.mdband{position:absolute;top:0;bottom:0;background:var(--nous-soft);opacity:.7}
+.mdhalf{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink-soft);opacity:.6}
+.mdd{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--nous);border:2px solid var(--card);box-sizing:content-box}
+.mdavg .mdn,.mdavg .mdv{font-weight:800}
+.mdavg .mdd{background:var(--ink)}
+.mdax .mdt{height:20px}
+.mdax .mdt::before{display:none}
+.mdax em{position:absolute;top:4px;white-space:nowrap;transform:translateX(-50%);font-style:normal;font-size:.7rem;color:var(--ink-soft)}
+@media(max-width:700px){.mdrow{grid-template-columns:110px 1fr 52px}}
 
 .fold>details>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
 .fold>details>summary::-webkit-details-marker{display:none}
@@ -190,7 +208,6 @@ footer a{color:var(--nous)}
     __PROBS__
     __SCORE_TRLINE__
     __SCORE_NOTE__
-__MODELS__
 __H2H_DETAILS__
 __COMMUNS_DETAILS__
   </section>
@@ -200,6 +217,7 @@ __COMMUNS_DETAILS__
     <ol>
 __BRIEFING__
     </ol>
+    <p class="note">__BRIEF_NOTE__</p>
   </section>
 
   <section class="card">
@@ -225,6 +243,23 @@ __BUT_ADV__
   </section>
 
   <section class="card fold"><details>
+    <summary><h3>Tendances de __ADV_T_NAME__</h3></summary>
+    <div class="mlabel">Efficacité de tir de leurs 6 meilleurs buteurs</div>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th class="team-h">Joueur</th><th>Buts</th><th>Tirs</th><th>Réussite</th><th>Dont 7m</th></tr></thead>
+      <tbody>
+__TIRS_ROWS__
+      </tbody>
+    </table>
+    </div>
+    <p class="trline">__TM_TRLINE__</p>
+    <p class="trline">__SERIES_TRLINE__</p>
+    <p class="trline">__MT_TRLINE__</p>
+    <p class="note">__TEND_NOTE__</p>
+  </details></section>
+
+  <section class="card fold"><details>
     <summary><h3>Gardiens</h3></summary>
     <div class="table-scroll">
     <table>
@@ -245,7 +280,7 @@ __GK_ROWS__
   </details></section>
 
   <section class="card fold"><details>
-    <summary><h3>Discipline (moy. / match)</h3></summary>
+    <summary><h3>Discipline</h3></summary>
     <div class="table-scroll">
     <table>
       <thead><tr><th class="team-h">&nbsp;</th><th>USML</th><th>__ADV_NAME__</th></tr></thead>
@@ -255,10 +290,7 @@ __DISC_ROWS__
     </table>
     </div>
     <p class="note">__DISC_NOTE__</p>
-  </details></section>
-
-  <section class="card fold"><details>
-    <summary><h3>Sanctions de 2' par joueur (top 3)</h3></summary>
+    <div class="mlabel" style="margin-top:14px">Sanctions de 2' par joueur (top 3)</div>
     <div class="grid2">
       <div><div class="mlabel" style="color:var(--nous)">USML</div><ol class="plist">
 __SANCTIONS_USC__

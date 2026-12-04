@@ -339,16 +339,25 @@ def drow(label, vu, va):
 def avg_signed(tot, key, n, neg=False):
     return sfp(-avg(tot, key, n) if neg else avg(tot, key, n)) if n else '\u2014'
 
+def par_excl(tot_num, tot_excl):
+    return tot_num / tot_excl if tot_excl else 0.0
+
+sup_u = par_excl(TOT_U['buts_sup_num'], TOT_U['deux_donnees'])
+sup_a = par_excl(TOT_A['buts_sup_num'], TOT_A['deux_donnees'])
+inf_u = par_excl(TOT_U['buts_inf_num'], TOT_U['deux_reçues'])
+inf_a = par_excl(TOT_A['buts_inf_num'], TOT_A['deux_reçues'])
 disc_rows = (drow("2' reçues", fr(avg(TOT_U, 'deux_reçues', N_U)), fr(avg(TOT_A, 'deux_reçues', N_A)))
              + drow("2' données", fr(avg(TOT_U, 'deux_donnees', N_U)), fr(avg(TOT_A, 'deux_donnees', N_A)))
              + drow('7m marqués', fr(avg(TOT_U, 'buts_7m', N_U)), fr(avg(TOT_A, 'buts_7m', N_A)))
              + drow('7m subis', fr(avg(TOT_U, 'buts_7m_adv', N_U)), fr(avg(TOT_A, 'buts_7m_adv', N_A)))
-             + drow('Écart net en supériorité', avg_signed(TOT_U, 'buts_sup_num', N_U), avg_signed(TOT_A, 'buts_sup_num', N_A))
-             + drow('Écart net en infériorité', avg_signed(TOT_U, 'buts_inf_num', N_U, neg=True), avg_signed(TOT_A, 'buts_inf_num', N_A, neg=True)))
+             + drow('Écart net en supériorité (par exclusion)', sfp(sup_u), sfp(sup_a))
+             + drow('Écart net en infériorité (par exclusion)', sfp(inf_u), sfp(inf_a)))
 
 u2, a2 = avg(TOT_U, 'deux_reçues', N_U), avg(TOT_A, 'deux_reçues', N_A)
 p2_u = "L'USML se pénalise plus que son adversaire" if u2 > a2 else "L'USML est plus disciplinée que son adversaire"
-disc_note = f"{p2_u} ({fr(u2)} contre {fr(a2)} sanctions de 2' reçues par match)."
+disc_note = (f"{p2_u} ({fr(u2)} contre {fr(a2)} sanctions de 2' reçues par match). "
+             "Écart net = différence de buts de l'équipe pendant les 2 minutes qui suivent une exclusion, "
+             "en moyenne par exclusion (sans franchir la mi-temps).")
 
 # ---- buteurs (part des buts de l'équipe)
 def but_rows(buters, n, total):
@@ -456,98 +465,77 @@ probs = ('<div class="probbar3">' + prob_seg(p_v, 'pb3-v') + prob_seg(p_n, 'pb3-
          + '<span><i style="background:var(--draw)"></i>Nul <b>%d %%</b></span>' % p_n
          + '<span><i style="background:var(--loss)"></i>Défaite <b>%d %%</b></span></p>' % p_d)
 
-# ----- tableau repliable : probabilités par modèle + moyenne + backtest
+# ----- dot plot : probabilité de victoire, modèle par modèle (Default_Display)
+import math
+mv = [100 * v for _, (v, n, d) in P['models']]
+mavg = 100 * P['avg'][0]
+amin = math.floor(min(mv) / 5) * 5
+amax = math.ceil(max(max(mv), mavg) / 5) * 5
+if amax <= amin:
+    amax = amin + 5
+
 def _pc(x):
-    return ('%.1f' % (100 * x)).replace('.', ',') + ' %'
+    return ('%.1f' % (100 * x)).replace('.', ',') + '\u00a0%'
 
-rows = ''
-for name, (v, n, d) in P['models']:
-    rows += ('<tr><td class="team">%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
-             % (esc(name), _pc(v), _pc(n), _pc(d)))
-av, an, ad = P['avg']
-rows += ('<tr style="background:var(--nous-soft)"><td class="team"><b>Moyenne des 4 modèles</b></td>'
-         '<td><b>%s</b></td><td><b>%s</b></td><td><b>%s</b></td></tr>' % (_pc(av), _pc(an), _pc(ad)))
+def _pos(x):
+    return (x - amin) / (amax - amin) * 100
+
+band_l, band_r = _pos(min(mv)), _pos(max(mv))
+band = f'<i class="mdband" style="left:{band_l:.1f}%;width:{band_r - band_l:.1f}%"></i>'
+half = f'<i class="mdhalf" style="left:{_pos(50):.1f}%"></i>'
+
+def _dot(name, x, avg=False):
+    return (f'<div class="mdrow{" mdavg" if avg else ""}"><span class="mdn">{esc(name)}</span>'
+            f'<span class="mdt">{band}{half}<b class="mdd" style="left:{_pos(x):.1f}%" '
+            f'title="{esc(name)} : {_pc(x / 100)}"></b></span>'
+            f'<span class="mdv">{_pc(x / 100)}</span></div>')
+
+dots = ''.join(_dot(name, 100 * v) for name, (v, n, d) in P['models']) + _dot('Moyenne', mavg, avg=True)
+ticks = ''.join('<em style="left:%d%%">%d\u00a0%%</em>' % (i * 20, amin + (amax - amin) * i // 5)
+                for i in range(6))
+aria = ('Probabilit\u00e9 de victoire de l\'USML : '
+        + ', '.join(f'{name} {_pc(v)}' for name, (v, n, d) in P['models'])
+        + f', moyenne {_pc(P["avg"][0])}.')
+mdots = ('<details class="mdots" open><summary class="mlabel">Probabilit\u00e9 de victoire USML, '
+         'mod\u00e8le par mod\u00e8le</summary>\n'
+         f'      <div role="img" aria-label="{esc(aria)}">\n      {dots}\n'
+         f'      <div class="mdrow mdax"><span></span><span class="mdt">{ticks}</span><span></span></div>\n'
+         '      </div>\n    </details>')
+
 (v1, v2), (n1, n2), (d1, d2) = P['range']
-fourchette = ('Victoire %d–%d %% · nul %d–%d %% · défaite %d–%d %%'
-              % (round(100*v1), round(100*v2), round(100*n1), round(100*n2),
-                 round(100*d1), round(100*d2)))
+n1p, n2p = round(100 * n1), round(100 * n2)
+nul_top = max(P['models'], key=lambda kv: kv[1][1])[0]
+if n2p > n1p:
+    nul_small = f' <small>({n1p}\u00a0\u00e0 {n2p}\u00a0% selon le mod\u00e8le, {esc(nul_top)} est le plus haut)</small>'
+else:
+    nul_small = f' <small>(identique pour les 4 mod\u00e8les)</small>'
 
-bt_rows = ''
-for name in ('Poisson', 'Binomiale négative', 'Marge normale', 'Elo', 'Moyenne'):
-    b = P['backtest'][name]
-    if b['brier'] is None:
-        bt_rows += ('<tr><td class="team">%s</td><td>0</td><td>–</td><td>–</td></tr>' % esc(name))
-    else:
-        bt_rows += ('<tr><td class="team">%s</td><td>%d</td><td>%s</td><td>%s</td></tr>'
-                    % (esc(name), b['n'], ('%.3f' % b['brier']).replace('.', ','),
-                       ('%.3f' % b['logloss']).replace('.', ',')))
+def prob_seg(p, cls):
+    lab = f'{p} %' if p >= 12 else ''
+    return f'<span class="pb3 {cls}" style="width:{p}%">{lab}</span>'
 
+probs = ('<div class="probbar3">' + prob_seg(p_v, 'pb3-v')
+         + f'<span class="pb3 pb3-n" style="width:{p_n}%" title="Nul : {p_n} % en moyenne '
+           f'({n1p}\u00a0\u00e0 {n2p}\u00a0% selon le mod\u00e8le)"></span>'
+         + prob_seg(p_d, 'pb3-d') + '</div>\n'
+         '    <p class="problegend">'
+         + '<span><i style="background:var(--win)"></i>Victoire <b>%d %%</b></span>' % p_v
+         + '<span><i style="background:var(--draw)"></i>Nul <b>%d %%</b>%s</span>' % (p_n, nul_small)
+         + '<span><i style="background:var(--loss)"></i>D\u00e9faite <b>%d %%</b></span></p>' % p_d
+         + '\n    ' + mdots)
+
+score_trline = ('<p class="trline"><b>M\u00e9thode :</b> moyenne de 4 mod\u00e8les (Poisson, binomiale n\u00e9gative, '
+                'loi normale sur la marge de buts, Elo) appliqu\u00e9s aux '
+                f'{N_A} feuilles de {esc(ADV_T)}, aux {N_USC} feuilles de l\'USML et aux '
+                f'{_pa["n_poule"]} matchs officiels de la poule, avec pond\u00e9ration par la r\u00e9cence et '
+                'correction de la force des adversaires.</p>')
+score_note = ('<p class="note">Probabilit\u00e9s statistiques, pas une pr\u00e9vision : \u00e9chantillon r\u00e9duit '
+              f'({N_A} matches pour {esc(ADV_T)}, {N_USC} pour l\'USML, {_pa["n_poule"]} matchs de poule), '
+              'avantage du terrain non estimable, feuilles m\u00ealant '
+              f'{comp_kw(USC_SHEETS + ADV_SHEETS)}.</p>')
 lam_u, lam_a, sig = _pa['lam_u'], _pa['lam_a'], _pa['sig']
-r_nb = _pa['r_nb']
-qnu, qna = _pa['Fu']['q_next'], _pa['Fa']['q_next']
-mod_details = (
-  '<details style="margin-top:16px"><summary class="mlabel">Détail des 4 modèles et backtest</summary>'
-  '<div class="table-scroll"><table class="team">'
-  '<thead><tr><th>Modèle</th><th>Victoire</th><th>Nul</th><th>Défaite</th></tr></thead>'
-  '<tbody>%s</tbody></table></div>'
-  '<p class="note">Fourchette inter-modèles (incertitude) : %s.</p>'
-  '<p class="trline"><b>Méthode — entrées communes :</b> les %d feuilles FDME de chaque équipe '
-  '(buts marqués et encaissés), pondérées par la récence (poids ×0,85 par match d’écart, '
-  'demi-vie ≈ 4,3 matchs : les 3-4 dernières feuilles portent l’essentiel du poids sans ignorer le reste '
-  'de la saison), et corrigées de la force des adversaires rencontrés (un quart de l’écart entre la '
-  'marge moyenne de chaque adversaire sur ses matchs officiels antérieurs et celle des adversaires '
-  'habituels, régularisée vers 0, écrêtée à ±20). Avantage du terrain non estimable avec 8 matchs '
-  'par équipe : fixé à 0 dans tous les modèles, alors que l’USML joue à l’extérieur. Ordre des '
-  'matchs : chronologique par date.</p>'
-  '<p class="trline"><b>1. Poisson</b> — buts de chaque équipe ~ Poisson(λ), indépendantes : '
-  'λ USML = %s, λ %s = %s (moyennes pondérées attaque/défense croisées, corrigées de la force de %s, '
-  'marge moyenne %s). Simple et robuste sur petit échantillon.</p>'
-  '<p class="trline"><b>2. Binomiale négative</b> — idem Poisson mais dispersion estimée dans les '
-  'données (méthode des moments sur les séries ajustées) : r = %s (plus r est petit, plus les scores '
-  'sont dispersés autour de λ). Si les données étaient sous-dispersées, on retomberait sur Poisson.</p>'
-  '<p class="trline"><b>3. Loi normale sur la marge</b> — marge USML − %s ~ N(D, σ) avec '
-  'D = λₘ − λₐ = %s et σ = %s (écart-type pondéré des marges ajustées) ; nul si la marge '
-  'simulée tombe dans [−0,5 ; +0,5] (arrondi à 0).</p>'
-  '<p class="trline"><b>4. Elo (rating)</b> — un rating par équipe (K = 32, départ 1500), mis à jour à '
-  'chaque match officiel de la poule : %d matchs joués. La force des adversaires est intrinsèque au '
-  'rating (battre un adversaire bien classé rapporte plus). Taux de nul observé δ = %d/%d appliqué ; '
-  'avantage du terrain non modélisé. Ratings : USML %s, %s %s → probabilité attendue USML %s. '
-  '<b>Résultat indicatif : 9 matchs de poule seulement, très insuffisant pour un rating fiable.</b></p>'
-  '<p class="trline"><b>Backtest walk-forward</b> — chaque match prédit avec les seules données '
-  'antérieures (les 3 premières feuilles de chaque équipe servent d’amorçage et sont exclues ; '
-  'le nul compte comme un résultat) :</p>'
-  '<div class="table-scroll"><table class="team">'
-  '<thead><tr><th>Modèle</th><th>Matchs testés</th><th>Brier (↓)</th><th>Log loss (↓)</th></tr></thead>'
-  '<tbody>%s</tbody></table></div>'
-  '<p class="note">Le Poisson obtient le meilleur score, mais avec seulement 10 matchs testés '
-  '(et 4 seulement pour l’Elo, faute de ratings disponibles en début de poule) l’écart entre '
-  'modèles n’est pas statistiquement significatif : impossible de désigner un « meilleur modèle » '
-  'de façon fiable. Une <b>moyenne simple des 4 modèles</b> est donc retenue, plus robuste qu’un '
-  'poids arbitraire ; une moyenne pondérée par le backtest serait sur-ajustée à 10 points.</p>'
-  '</details>') % (
-      rows, fourchette, N_USC,
-      ('%.1f' % lam_u).replace('.', ','), esc(ADV_T), ('%.1f' % lam_a).replace('.', ','),
-      esc(ADV_T), sfv(qnu),
-      (('%.1f' % r_nb).replace('.', ',') if r_nb else 'indéterminable (retombe sur Poisson)'),
-      esc(ADV_T), sfv(lam_u - lam_a), ('%.1f' % sig).replace('.', ','),
-      _pa['n_poule'], round(_pa['delta'] * _pa['n_poule']), _pa['n_poule'],
-      '%d' % round(next(v for k, v in _pa['ratings'].items() if USC_RE.search(k))),
-      esc(ADV_T), '%d' % round(_pa['ratings'].get(
-          next((k for k in _pa['ratings'] if ADV_RE.search(k) and '(u15m1)' not in k.lower()), ''), 0)),
-      ('%.0f %%' % (100 * _pa['E_usml'])),
-      bt_rows)
-
-score_trline = ('<p class="trline"><b>Méthode :</b> moyenne de 4 modèles de probabilité — Poisson, '
-                'binomiale négative, loi normale sur la marge de buts et rating Elo — calculés à partir '
-                f'des {N_USC} feuilles FDME de chaque équipe (pondération par la récence et correction de '
-                'la force des adversaires) et des matchs officiels de la poule. Détail, backtest et '
-                'hypothèses dans le bloc dépliant ci-dessous.</p>')
-score_note = ('<p class="note">Probabilités statistiques, pas une prévision : échantillon réduit '
-              f'({N_USC} feuilles par équipe + {len(_pa["poule"])} matchs officiels de poule) et '
-              'avantage du terrain non estimable. Les feuilles mélangent %s.</p>'
-              % comp_kw(USC_SHEETS + ADV_SHEETS))
-print(f'Probabilites V {p_v}% / N {p_n}% / D {p_d}%  (lambda {lam_u:.1f} - {lam_a:.1f}, sigma {sig:.1f})')
-models_details = mod_details
+print(f'Probabilites V {p_v}% / N {p_n}% / D {p_d}%  (lambda {lam_u:.1f} - {lam_a:.1f}) '
+      + ' | '.join(f'{name} {round(100 * v)}' for name, (v, n, d) in P['models']))
 
 if h2h_list:
     parts = [f'<details style="margin-top:16px"><summary class="mlabel">Confrontation directe ({len(h2h_list)})</summary>']
@@ -601,35 +589,222 @@ else:
                        '      <p class="note">Aucun adversaire commun trouvé dans les données.</p>\n'
                        '    </details>')
 
+# ---- tendances de l'adversaire : données tirées du déroulé des feuilles FDME
+TIR_A, B7M_A = {}, {}
+for _s in ADV_SHEETS:
+    _cn = _s.get('notre_cote')
+    for _x in _s.get('actions', []):
+        if _x.get('cote') != _cn:
+            continue
+        if _x['type'] == 'tir':
+            TIR_A[_x['qui']] = TIR_A.get(_x['qui'], 0) + 1
+        elif _x['type'] == 'but7m':
+            B7M_A[_x['qui']] = B7M_A.get(_x['qui'], 0) + 1
+
+def tir_stats(nmn):
+    """(réussite %, tirs) d'un buteur ADV ; tirs = buts + tirs ratés ou arrêtés."""
+    b = BUT_A.get(nmn, 0)
+    t = b + TIR_A.get(nmn, 0)
+    return (round(b / t * 100) if t else None), t
+
+def _num(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+def opp_court(lbl):
+    t = re.sub(r'\s*\(.*$', '', lbl or '').strip()
+    tk = t.split()
+    if len(tk) > 1 and tk[0].upper() in ('AS', 'US', 'CO', 'CA', 'ES', 'ENT', 'USC'):
+        tk = tk[1:]
+    t = ' '.join(tk)
+    t = re.sub(r'\s+(HB|HBC)$', '', t, flags=re.I).strip()
+    return t.title()
+
+def _mt_stats():
+    """W-N-L de l'adversaire selon le score à la pause + écart moyen gagné en 2e MT."""
+    led = led_w = led_n = trail = trail_w = 0
+    diffs = []
+    trail_opps = {}
+    seen = set()
+    for team, ms in history.items():
+        for r in ms:
+            key = (str(r.get('ext_rencontreId') or r.get('id')),
+                   str(r.get('ext_pouleId') or r.get('pouleId')))
+            if key in seen:
+                continue
+            seen.add(key)
+            s1, s2 = _num(r.get('equipe1Score')), _num(r.get('equipe2Score'))
+            m1, m2 = _num(r.get('equipe1ScoreMT')), _num(r.get('equipe2ScoreMT'))
+            if s1 is None or s2 is None or (s1 == 0 and s2 == 0) or m1 is None or m2 is None:
+                continue
+            e1, e2 = r['equipe1Libelle'], r['equipe2Libelle']
+            if ADV_RE.search(e1):
+                dom = True
+            elif ADV_RE.search(e2):
+                dom = False
+            else:
+                continue
+            if USC_RE.search(e1) or USC_RE.search(e2):
+                continue
+            me_mt, ad_mt = (m1, m2) if dom else (m2, m1)
+            me, ad = (s1, s2) if dom else (s2, s1)
+            diffs.append((me - me_mt) - (ad - ad_mt))
+            if me_mt > ad_mt:
+                led += 1
+                if me > ad:
+                    led_w += 1
+                elif me == ad:
+                    led_n += 1
+            elif me_mt < ad_mt:
+                trail += 1
+                if me > ad:
+                    trail_w += 1
+                oppn = opp_court(e2 if dom else e1)
+                trail_opps[oppn] = trail_opps.get(oppn, 0) + 1
+    return {'led': led, 'led_w': led_w, 'led_n': led_n, 'trail': trail, 'trail_w': trail_w,
+            'sec': sum(diffs) / len(diffs) if diffs else 0.0, 'trail_opps': trail_opps}
+
+MT = _mt_stats()
+
+def _sheet_series(s):
+    """plus longue série pour/contre + séries >= 5 par mi-temps (une feuille)."""
+    cn = s.get('notre_cote')
+    half = (s.get('half_min') or 25) * 60
+    goals = sorted((x for x in s.get('actions', []) if x['type'] in ('but', 'but7m')),
+                   key=lambda x: x['t'])
+    runs = []
+    for g in goals:
+        h = 0 if g['t'] < half else 1
+        if runs and runs[-1][0] == g['cote'] and runs[-1][2] == h:
+            runs[-1][1] += 1
+        else:
+            runs.append([g['cote'], 1, h])
+    bf = max((r[1] for r in runs if r[0] == cn), default=0)
+    ba = max((r[1] for r in runs if r[0] != cn), default=0)
+    n5f = [sum(1 for r in runs if r[1] >= 5 and r[0] == cn and r[2] == h) for h in (0, 1)]
+    n5a = [sum(1 for r in runs if r[1] >= 5 and r[0] != cn and r[2] == h) for h in (0, 1)]
+    return bf, ba, n5f, n5a
+
+def _sheet_timeouts(s):
+    """temps morts d'une feuille : côté adversaire (n, minute, marge, delta 5 min)."""
+    cn = s.get('notre_cote')
+    opp = 'VIS' if cn == 'REC' else 'REC'
+    goals = [x for x in s.get('actions', []) if x['type'] in ('but', 'but7m')]
+    def margin(x):
+        return (x['s1'] - x['s2']) if cn == 'REC' else (x['s2'] - x['s1'])
+    def after(t0):
+        return sum(1 if g['cote'] == cn else -1 for g in goals if t0 <= g['t'] < t0 + 300)
+    res = {'nous': [], 'eux': []}
+    for x in s.get('actions', []):
+        if x['type'] == 'tempsmort' and x.get('cote') in (cn, opp):
+            res['nous' if x['cote'] == cn else 'eux'].append(
+                (x['t'] / 60, margin(x), after(x['t'])))
+    return res
+
+SER_BF = SER_BA = 0
+N5F = [0, 0]
+N5A = [0, 0]
+TM_N = TM_MIN = 0
+TM_MARGES = []
+TM_AFTER = []
+OP_N = 0
+OP_MARGES = []
+OP_AFTER = []
+for _s in ADV_SHEETS:
+    bf, ba, n5f, n5a = _sheet_series(_s)
+    SER_BF += bf
+    SER_BA += ba
+    N5F[0] += n5f[0]
+    N5F[1] += n5f[1]
+    N5A[0] += n5a[0]
+    N5A[1] += n5a[1]
+    _tm = _sheet_timeouts(_s)
+    for _mn, _mg, _af in _tm['nous']:
+        TM_N += 1
+        TM_MIN += _mn
+        TM_MARGES.append(_mg)
+        TM_AFTER.append(_af)
+    for _mn, _mg, _af in _tm['eux']:
+        OP_N += 1
+        OP_MARGES.append(_mg)
+        OP_AFTER.append(_af)
+SER_BF = SER_BF / N_A if N_A else 0.0
+SER_BA = SER_BA / N_A if N_A else 0.0
+TM_MIN = TM_MIN / TM_N if TM_N else 0.0
+TM_MARGE = sum(TM_MARGES) / len(TM_MARGES) if TM_MARGES else 0.0
+TM_AFTER = sum(TM_AFTER) / len(TM_AFTER) if TM_AFTER else 0.0
+OP_MARGE = sum(OP_MARGES) / len(OP_MARGES) if OP_MARGES else 0.0
+OP_AFTER = sum(OP_AFTER) / len(OP_AFTER) if OP_AFTER else 0.0
+
 # ---- briefing avant match
 briefing_parts = []
+brief_note = ''
 dep_usc = dep_adv = ''
 if N_U and N_A:
     iu = max((i for i in TM_U if i < 10), key=lambda i: (TM_U.get(i, 0) - TC_U.get(i, 0)) / N_U)
     ia = max((i for i in TM_A if i < 10), key=lambda i: (TM_A.get(i, 0) - TC_A.get(i, 0)) / N_A)
     vu_e = (TM_U.get(iu, 0) - TC_U.get(iu, 0)) / N_U
     va_e = (TM_A.get(ia, 0) - TC_A.get(ia, 0)) / N_A
-    titre_tr = ('Bien démarrer et tenir le début' if iu <= 3
-                else ('Frapper au cœur du match' if iu <= 6 else 'Frapper en fin de match'))
+    u0 = (TM_U.get(0, 0) - TC_U.get(0, 0)) / N_U
+    qual0 = 'neutre' if abs(u0) < 0.5 else ('solide' if u0 > 0 else 'difficile')
     bonus = ' Pas de cadeau dans les cinq premières minutes.' if ia == 0 else ''
     briefing_parts.append(
-        f'<li><b class="n" style="color:var(--nous)">{titre_tr} :</b> notre meilleure tranche est '
-        f'{tranche_lab(iu)}\u2032 ({sfp(vu_e)}), mais {esc(ADV_T)} est le plus fort entre '
-        f'{ia*5} et {(ia+1)*5}\u2032 ({sfp(va_e)}).{bonus}</li>')
+        f'<li><b class="n" style="color:var(--nous)">Bien démarrer et tenir le début :</b> '
+        f'{esc(ADV_T)} est à son meilleur entre {ia * 5} et {(ia + 1) * 5}\u2032 ({sfp(va_e)}), '
+        f'alors que notre début est {qual0} ({sfp(u0)}). Notre meilleure tranche est '
+        f'{tranche_lab(iu)}\u2032 ({sfp(vu_e)}).{bonus}</li>')
+    if MT['led'] or MT['trail']:
+        mt_txt = f"{esc(ADV_T)} a gagné {MT['led_w']} matchs sur {MT['led']} en menant à la pause"
+        if MT['trail']:
+            mt_txt += f", et {MT['trail_w']} sur {MT['trail']} en étant mené"
+        _sec = MT['sec']
+        _unit = 'but' if abs(_sec) < 2 else 'buts'
+        if _sec >= 0:
+            mt_txt += f". Il gagne en moyenne {fr(_sec)} {_unit} de plus en 2e mi-temps"
+        else:
+            mt_txt += f". Il concède en moyenne {fr(-_sec)} {_unit} de plus en 2e mi-temps"
+        mt_txt += " : ne pas leur laisser l'avance au repos."
+        briefing_parts.append(
+            f'<li><b style="color:var(--nous)">Être devant à la pause :</b> {mt_txt}</li>')
     fin_disc = (" Chaque exclusion nous coûte plus cher qu'à eux." if u2 > a2 else
                 (" Chaque exclusion leur coûte plus cher qu'à nous." if u2 < a2 else ''))
+    exu = {}
+    for s in USC_SHEETS:
+        for nmn, k in s.get('excl_our', {}).items():
+            exu[nmn] = exu.get(nmn, 0) + k
+    top2 = sorted(exu.items(), key=lambda kv: (-kv[1], kv[0]))[:2]
+    extra2 = ''
+    tot2 = TOT_U['deux_reçues']
+    if len(top2) == 2 and tot2:
+        p12 = round((top2[0][1] + top2[1][1]) / tot2 * 100)
+        extra2 = (f" {esc(nom(top2[0][0]))} ({top2[0][1]}) et {esc(nom(top2[1][0]))} "
+                  f"({top2[1][1]}) en concentrent {p12} %.")
     briefing_parts.append(
         f'<li><b style="color:var(--nous)">Rester calmes :</b> {fr(u2)} sanctions de 2\u2032 par match '
-        f'pour nous, {fr(a2)} pour eux.{fin_disc}</li>')
+        f'pour nous, {fr(a2)} pour eux.{extra2}{fin_disc}</li>')
     scorers_a = sorted(BUT_A.items(), key=lambda kv: (-kv[1], kv[0]))
     if scorers_a:
         nma, bma = scorers_a[0]
         ma = round(bma / TOT_A['buts_marques'] * 100)
+        eff1, tirs1 = tir_stats(nma)
         s2 = ''
         if len(scorers_a) > 1:
             nm2, bm2 = scorers_a[1]
             m2 = round(bm2 / TOT_A['buts_marques'] * 100)
-            s2 = f" Le suivant, {esc(nom(nm2))}, n'en fait que {m2} %."
+            eff2, tirs2 = tir_stats(nm2)
+            if eff1 is not None and eff2 is not None and eff1 >= eff2:
+                s2 = (f" Le suivant, {esc(nom(nm2))}, n'en fait que {m2} % et réussit {eff2} % de ses "
+                      f"tirs, contre {eff1} % pour {esc(nom(nma))} ({tirs1} tirs) : si l'aide défensive "
+                      f"doit aller quelque part, c'est sur {esc(nom(nma))}, et on peut laisser tirer "
+                      f"{esc(nom(nm2))}.")
+            elif eff1 is not None and eff2 is not None:
+                s2 = (f" Le suivant, {esc(nom(nm2))}, n'en fait que {m2} % mais réussit {eff2} % de ses "
+                      f"tirs, comme {esc(nom(nma))} ({eff1} %, {tirs1} tirs) : les deux se montrent "
+                      f"efficaces.")
+            else:
+                s2 = f" Le suivant, {esc(nom(nm2))}, n'en fait que {m2} %."
         briefing_parts.append(
             f'<li><b style="color:var(--eux)">Stopper {esc(nom(nma))} :</b> {ma} % des buts de '
             f'{esc(ADV_T)}, {fr(bma / N_A)} par match.{s2}</li>')
@@ -640,23 +815,59 @@ if N_U and N_A:
     if gku:
         gku_nom = max(gku.items(), key=lambda kv: (kv[1], kv[0]))[0]
         gku_aff = nom(gku_nom)
-        if len(gku_aff.split(' ')) == 2:          # prénom-nom comme dans la maquette
+        if len(gku_aff.split(' ')) == 2:
             gku_aff = ' '.join(reversed(gku_aff.split(' ')))
         gar_u, gar_a = avg(TOT_U, 'arrets', N_U), avg(TOT_A, 'arrets', N_A)
+        _tu = TOT_U['arrets'] + TOT_U['buts_encaisses']
+        _ta = TOT_A['arrets'] + TOT_A['buts_encaisses']
+        taux_u = TOT_U['arrets'] / _tu * 100 if _tu else None
+        taux_a = TOT_A['arrets'] / _ta * 100 if _ta else None
         fin_gk = (" c'est notre plus gros avantage." if gar_u >= gar_a
                   else ' nos gardiens seront décisifs.')
+        t_txt = ''
+        if taux_u is not None and taux_a is not None:
+            t_txt = f" ({fr(taux_u, 0)} % d'arrêt contre {fr(taux_a, 0)} %)"
         briefing_parts.append(
             f"<li><b style=\"color:var(--nous)\">S'appuyer sur {esc(gku_aff)} :</b> {fr(gar_u)} arrêts "
-            f'par match contre {fr(gar_a)} pour leurs gardiens,{fin_gk}</li>')
+            f"par match contre {fr(gar_a)} pour leurs gardiens{t_txt},{fin_gk}</li>")
     nv_u = sum(1 for s in usc_l5 if s['buts_marques'] > s['buts_encaisses'])
     nd_a = sum(1 for s in adv_l5 if s['buts_marques'] < s['buts_encaisses'])
-    us_form = ('nous restons sur 5 victoires' if nv_u == 5
-               else f"nous comptons {nv_u} victoire{'s' if nv_u > 1 else ''} sur nos 5 derniers matchs")
+    defs_u = [s for s in usc_l5 if s['buts_marques'] < s['buts_encaisses']]
+    def def_txt(s):
+        d = (s.get('date') or '')[:10]
+        return (f"{s['buts_marques']}-{s['buts_encaisses']} contre {opp_court(s['adversaire'])} "
+                f"le {d[8:10]}/{d[5:7]}")
+    if len(defs_u) == 1:
+        defs_txt = f" (seule défaite : {def_txt(defs_u[0])})"
+    elif defs_u:
+        defs_txt = " (défaites : " + ", ".join(def_txt(s) for s in defs_u) + ")"
+    else:
+        defs_txt = " (aucune défaite)"
+    attu = TOT_U['buts_marques'] / N_U
+    atta = TOT_A['buts_marques'] / N_A
+    us_form = (f"nous restons sur 5 victoires{defs_txt}" if nv_u == 5
+               else f"nous avons gagné {nv_u} de nos 5 derniers matchs{defs_txt}")
     adv_form = (f'{esc(ADV_T)} a perdu {nd_a} de ses 5 derniers matchs' if nd_a
                 else f"{esc(ADV_T)} n'a perdu aucun de ses 5 derniers matchs")
     fin_conf = (' Ils sont battables.' if nd_a
                 else (' Continuons sur cette lancée.' if nv_u >= 3 else ' Chaque point comptera.'))
-    briefing_parts.append(f'<li><b>Garder confiance :</b> {us_form}, et {adv_form}.{fin_conf}</li>')
+    briefing_parts.append(f'<li><b>Garder confiance :</b> nous marquons {fr(attu)} buts par match '
+                          f'contre {fr(atta)} pour eux, et {us_form}. {adv_form}.{fin_conf}</li>')
+    if N_A:
+        if TM_AFTER < 0:
+            relance = (f"leurs temps morts ne les relancent pas ({sfp(TM_AFTER)} but dans les 5 minutes "
+                       "qui suivent)")
+        else:
+            relance = (f"leurs temps morts les relancent un peu ({sfp(TM_AFTER)} but dans les 5 minutes "
+                       "qui suivent)")
+        court = (" Leurs séries restent courtes : pas besoin de changer de plan à la première série."
+                 if SER_BF < 5 else " Attention aux grosses séries adverses.")
+        briefing_parts.append(
+            f'<li><b>Ne pas paniquer si ça tourne :</b> leur plus longue série moyenne par match est '
+            f'de {fr(SER_BF)} buts, et {relance}.{court}</li>')
+    brief_note = (f"Éléments tirés de « Tendances de {esc(ADV_T)} » ({N_A} feuilles). Petits "
+                  f"échantillons : {MT['trail']} matchs menés à la pause, {TM_N} temps morts de "
+                  f"{esc(ADV_T)}. Ce sont des tendances, pas des règles.")
     briefing = '      ' + '\n      '.join(briefing_parts)
 
 def dep_side(buters, tot, n, team_lbl, cls):
@@ -672,6 +883,92 @@ def dep_side(buters, tot, n, team_lbl, cls):
 
 dep_usc = dep_side(BUT_U, TOT_U, N_U, 'USML', 'var(--nous)')
 dep_adv = dep_side(BUT_A, TOT_A, N_A, esc(ADV_T), 'var(--eux)')
+
+# ---- tendances de l'adversaire : HTML (section repliable)
+tirs_rows = '<tr><td class="team" colspan="5">n.d.</td></tr>'
+tm_trline = ''
+series_trline = ''
+mt_trline = ''
+tend_note = ''
+if N_A:
+    top6 = sorted(BUT_A.items(), key=lambda kv: (-kv[1], kv[0]))[:6]
+    if top6:
+        rows7 = []
+        for nmn, b in top6:
+            t = b + TIR_A.get(nmn, 0)
+            eff = f'<b>{fr(b / t * 100, 0)} %</b>' if t else '\u2014'
+            rows7.append(f'<tr><td class="team">{esc(nom(nmn))}</td><td>{b}</td><td>{t}</td>'
+                         f'<td>{eff}</td><td>{B7M_A.get(nmn, 0)}</td></tr>')
+        tirs_rows = '\n        '.join(rows7)
+    if TM_N:
+        _sens = "ne s'améliore pas" if TM_AFTER <= 0 else "s'améliore"
+        t = (f'<b>Temps morts :</b> {esc(ADV_T)} en prend {fr(TM_N / N_A)} par match, vers la '
+             f'{round(TM_MIN)}e minute, avec une marge moyenne de {sfp(TM_MARGE)}. Leur écart '
+             f'{_sens} ensuite ({sfp(TM_AFTER)} but sur les 5 minutes suivantes).')
+        if OP_N:
+            if OP_MARGE > 0.5:
+                sit = f"quand ils sont menés de {fr(OP_MARGE)} buts"
+            elif OP_MARGE < -0.5:
+                sit = f"quand ils dominent de {fr(-OP_MARGE)} buts"
+            else:
+                sit = 'à égalité'
+            t += (f' Leurs adversaires en prennent {fr(OP_N / N_A)} par match, en général {sit}, '
+                  f"et l'écart bouge peu après ({sfp(OP_AFTER)} pour {esc(ADV_T)}).")
+        tm_trline = t
+    if N5F[0] + N5F[1] + N5A[0] + N5A[1] or SER_BF:
+        series_trline = (
+            f"<b>Séries de buts d'affilée :</b> la plus longue série par match est de {fr(SER_BF)} buts "
+            f"pour {esc(ADV_T)} et de {fr(SER_BA)} contre eux. Séries de 5 buts ou plus : "
+            f"{N5F[0] + N5F[1]} marquées ({N5F[0]} en 1re mi-temps, {N5F[1]} en 2e) et "
+            f"{N5A[0] + N5A[1]} encaissées ({N5A[0]} et {N5A[1]}). "
+            + ("Pas de profil de grosses séries." if max(SER_BF, SER_BA) < 5
+               else "Quelques grosses séries : surveiller les lancers."))
+    if MT['led'] or MT['trail']:
+        _parts = []
+        if MT['led']:
+            _res = (f"a gagné ses {MT['led']} matchs" if MT['led_w'] == MT['led']
+                    else f"a gagné {MT['led_w']} matchs sur {MT['led']}")
+            _parts.append(f"menant à la pause, {esc(ADV_T)} {_res}")
+        if MT['trail']:
+            if MT['trail_opps']:
+                _opl = ' et '.join(
+                    (f"{k} deux fois" if v == 2 else f"{k} trois fois" if v == 3 else k)
+                    for k, v in sorted(MT['trail_opps'].items(), key=lambda kv: -kv[1]))
+                _opl = f' ({_opl})'
+            else:
+                _opl = ''
+            if MT['trail_w'] == 0:
+                _res = f"il n'en a gagné aucun sur {MT['trail']}"
+            else:
+                _res = f"il en a gagné {MT['trail_w']} sur {MT['trail']}"
+            _parts.append(f"mené à la pause, {_res}{_opl}")
+        _parts.append(f"écart moyen gagné en 2e mi-temps : {sfp(MT['sec'])} but")
+        mt_trline = ('<b>Mi-temps :</b> ' + '. '.join(
+            p[0].upper() + p[1:] if k else p for k, p in enumerate(_parts)) + '.')
+    n15 = [s for s in ADV_SHEETS if s.get('half_min') == 15]
+    dur = ''
+    if n15 and len(n15) < N_A:
+        def _d15(s):
+            d = (s.get('date') or '')[:10]
+            return f"{opp_court(s['adversaire'])} {d[8:10]}/{d[5:7]}"
+        lst = ', '.join(_d15(s) for s in n15)
+        cnt = 'Un match' if len(n15) == 1 else f'{len(n15)} matchs'
+        vb = 'se jouait' if len(n15) == 1 else 'se jouaient'
+        dur = f" {cnt} ({lst}) {vb} en 2 x 15 min, les autres en 2 x 25 min."
+    tend_note = (f"Calculé sur les {N_A} feuilles de la 1re équipe, à partir du déroulé minute par "
+                 f"minute. Tirs = buts + tirs ratés ou arrêtés.{dur}")
+    echant = []
+    if TM_N + OP_N and TM_N + OP_N < 20:
+        echant.append(f"les temps morts sont peu nombreux ({TM_N} et {OP_N})")
+    if MT['led'] + MT['trail'] < 10:
+        if echant:
+            echant.append(f"les matchs avec score à la pause aussi ({MT['led'] + MT['trail']})")
+        else:
+            echant.append(f"les matchs avec score à la pause sont peu nombreux "
+                          f"({MT['led'] + MT['trail']})")
+    if echant:
+        msg = ' et '.join(echant)
+        tend_note += ' ' + msg[0].upper() + msg[1:] + ' : ce sont des tendances, pas des règles.'
 
 # ---- face à face (tableau d'égalité)
 def sbrow(label, vu, va, better):
@@ -864,6 +1161,7 @@ html = (html
   .replace('__LOGO_USC__', logo_usc)
   .replace('__LOGO_ADV__', logo_adv)
   .replace('__ADV_NAME__', esc(ADV_LABEL))
+  .replace('__ADV_T_NAME__', esc(ADV_T))
   .replace('__MATCH_LINE1__', esc(match_line1))
   .replace('__MATCH_LINE2__', esc(match_line2))
   .replace('__MATCH_META__', esc(match_meta))
@@ -871,11 +1169,16 @@ html = (html
   .replace('__TINFO_ADV_DIFF__', esc(tinfo_adv))
   .replace('__FACEAFACE__', faceafacesb)
   .replace('__BRIEFING__', briefing)
+  .replace('__BRIEF_NOTE__', esc(brief_note))
   .replace('__DEP_USC__', dep_usc)
   .replace('__DEP_ADV__', dep_adv)
+  .replace('__TIRS_ROWS__', tirs_rows)
+  .replace('__TM_TRLINE__', tm_trline)
+  .replace('__SERIES_TRLINE__', series_trline)
+  .replace('__MT_TRLINE__', mt_trline)
+  .replace('__TEND_NOTE__', esc(tend_note))
   .replace('__PROBS__', probs)
   .replace('__SCORE_TRLINE__', score_trline)
-  .replace('__MODELS__', models_details)
   .replace('__SCORE_NOTE__', score_note)
   .replace('__H2H_DETAILS__', h2h_details)
   .replace('__COMMUNS_DETAILS__', communs_details)

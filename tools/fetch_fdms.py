@@ -86,7 +86,7 @@ def dl(code):
     return None
 
 ROSTER_LINE = re.compile(r'^(?:X\s+)?(\d{1,2})\s+(.+?)\s+(\d{10,13})\s+([A-Z]+)(.*)$')
-ACTION = re.compile(r'^\s*(But(?:\s+7m)?|Arr[eê]t|2MN|Avertissement|Dis|Temps mort.*)\s+(.+)$')
+ACTION = re.compile(r'^\s*(But(?:\s+7m)?|Arr[eê]t|Tir(?:\s+7m)?|2MN|Avertissement|Dis|Temps mort.*|Commotion.*)\s+(.+)$')
 TIME = re.compile(r'^(\d{2}):(\d{2})\s+(\d+)\s*-\s*(\d+)\s*$')
 
 def parse_pdf(path, code):
@@ -129,15 +129,23 @@ def parse_pdf(path, code):
             if pending:
                 am = ACTION.match(line)
                 if am:
-                    atype = 'but7m' if am.group(1).startswith('But 7m') else \
-                            'but' if am.group(1) == 'But' else \
-                            'arret' if am.group(1).startswith('Arr') else \
-                            'excl2' if am.group(1) == '2MN' else \
-                            'avert' if am.group(1).startswith('Avert') else \
-                            'excl_dis' if am.group(1) == 'Dis' else 'autre'
+                    lab = am.group(1)
+                    atype = 'but7m' if lab.startswith('But 7m') else \
+                            'but' if lab == 'But' else \
+                            'arret' if lab.startswith('Arr') else \
+                            'tir' if lab.startswith('Tir') else \
+                            'excl2' if lab == '2MN' else \
+                            'avert' if lab.startswith('Avert') else \
+                            'excl_dis' if lab == 'Dis' else \
+                            'tempsmort' if lab.startswith('Temps mort') else 'autre'
                     who = am.group(2).strip()
-                    side = 'REC' if who in rosters['REC'] and who not in rosters['VIS'] else \
-                           'VIS' if who in rosters['VIS'] and who not in rosters['REC'] else None
+                    if atype == 'tempsmort':
+                        # Temps mort Recevant / Visiteur : côté direct, pas un joueur
+                        side = 'REC' if who.lower().startswith('rec') else \
+                               'VIS' if who.lower().startswith('vis') else None
+                    else:
+                        side = 'REC' if who in rosters['REC'] and who not in rosters['VIS'] else \
+                               'VIS' if who in rosters['VIS'] and who not in rosters['REC'] else None
                     actions.append({'t': pending[0], 's1': pending[1], 's2': pending[2],
                                     'type': atype, 'qui': who, 'cote': side})
                 pending = None
@@ -195,27 +203,32 @@ def compute(stats, our_label):
             excl[x['cote']][x['qui']] = excl[x['cote']].get(x['qui'], 0) + 1
     m['excl_our'] = excl[our]
     m['excl_opp'] = excl[opp]
-    # supériorité / infériorité numériques
-    susp = {'REC': [], 'VIS': []}
+    # supériorité / infériorité : écart net de buts pendant chaque exclusion de 2'
+    # (fenêtre tronquée à la mi-temps), sommé sur la feuille ; build.py divise par
+    # le nombre d'exclusions pour obtenir l'écart net « par exclusion ».
+    tmax = max((x['t'] for x in a), default=0)
+    half_s = (15 if tmax <= 35 * 60 else 25) * 60
+    m['half_min'] = half_s // 60
+    m['notre_cote'] = our
+    def half_of(t):
+        return 0 if t < half_s else 1
     sup = inf = 0
-    for x in sorted(a, key=lambda z: z['t']):
-        if x['type'] == 'excl2':
-            susp[x['cote']].append(x['t'])
-        if x['type'] in ('but', 'but7m') and x['cote'] in (our, opp):
-            other = opp if x['cote'] == our else our
-            if susp[other]:
-                susp[other].pop(0)
-            if x['cote'] == our and susp[opp]:
-                pass
-            scoring_side = x['cote']
-            def active(side, t):
-                return any(s <= t < s + 120 for s in susp[side])
-            if scoring_side == our and active(opp, x['t']):
-                sup += 1
-            if scoring_side == opp and active(our, x['t']):
-                inf += 1
+    for x in a:
+        if x['type'] != 'excl2':
+            continue
+        t0, h0 = x['t'], half_of(x['t'])
+        t1 = min(t0 + 120, half_s) if h0 == 0 else t0 + 120
+        net = 0
+        for g in a:
+            if g['type'] in ('but', 'but7m') and t0 <= g['t'] < t1 and half_of(g['t']) == h0:
+                net += 1 if g['cote'] == our else -1
+        if x['cote'] == opp:
+            sup += net
+        else:
+            inf += net
     m['buts_sup_num'] = sup
     m['buts_inf_num'] = inf
+    m['actions'] = a
     buteurs = {}
     for x in a:
         if x['type'] in ('but', 'but7m') and x['cote'] == our:
