@@ -74,7 +74,7 @@
     "ext_phaseId": "109549",
     "competitionId": "30813",
     "libelle": "U15 MASCULINS DELAYAGE PRE-REGION : BARRAGES",
-    "dateDernierUpdateEnfants": "2026-11-30 12:49:45.000",
+    "dateDernierUpdateEnfants": "2026-12-03 11:23:05.000",
     "classement": "1"
    },
    {
@@ -90,7 +90,7 @@
     "ext_phaseId": "109924",
     "competitionId": "30813",
     "libelle": "U15 MASCULINS DELAYAGE PRE-REGION : FINALITES 1 A 6 (19/09/26)",
-    "dateDernierUpdateEnfants": "2026-11-20 15:22:38.000",
+    "dateDernierUpdateEnfants": "2026-12-03 12:33:10.000",
     "classement": "1"
    },
    {
@@ -106,7 +106,7 @@
     "ext_phaseId": "113004",
     "competitionId": "30813",
     "libelle": "U15 MASCULINS DELAYAGE PRE-REGION : FINALITES 1 A 4 (20/09/26)",
-    "dateDernierUpdateEnfants": "2026-12-03 00:58:04.000",
+    "dateDernierUpdateEnfants": "2026-12-03 12:38:04.000",
     "classement": "1"
    },
    {
@@ -114,7 +114,7 @@
     "ext_phaseId": "113006",
     "competitionId": "30813",
     "libelle": "U15 MASCULINS DELAYAGE PRE-REGION : FINALITES 5 A 6 (20/09/26)",
-    "dateDernierUpdateEnfants": "2026-12-03 00:58:04.000",
+    "dateDernierUpdateEnfants": "2026-12-03 09:53:08.000",
     "classement": "1"
    },
    {
@@ -150,7 +150,7 @@
     "phaseId": "87392",
     "libelle": "U15M DPR MATCH DE BARRAGE 2",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-09-05\",\"date_fin\":\"2026-09-06\"}]",
-    "dateDernierUpdateEnfants": "2026-11-30 12:49:45.000",
+    "dateDernierUpdateEnfants": "2026-12-03 11:23:05.000",
     "phase_competitionId": "30813"
    },
    {
@@ -267,7 +267,7 @@
     "phaseId": "87394",
     "libelle": "U15M DPR FINALITES PLACE 1 A 4 - MATCH 1",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-09-19\",\"date_fin\":\"2026-09-19\"}]",
-    "dateDernierUpdateEnfants": "2026-11-20 15:22:37.000",
+    "dateDernierUpdateEnfants": "2026-12-03 09:53:11.000",
     "phase_competitionId": "30813"
    },
    {
@@ -276,7 +276,7 @@
     "phaseId": "87394",
     "libelle": "U15M DPR FINALITES PLACE 1 A 4 - MATCH 2",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-09-19\",\"date_fin\":\"2026-09-19\"}]",
-    "dateDernierUpdateEnfants": "2026-11-20 15:22:37.000",
+    "dateDernierUpdateEnfants": "2026-12-03 10:13:09.000",
     "phase_competitionId": "30813"
    },
    {
@@ -285,7 +285,7 @@
     "phaseId": "87394",
     "libelle": "U15M DPR FINALITES PLACE 5 A 6 - MATCH 3",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-09-19\",\"date_fin\":\"2026-09-19\"}]",
-    "dateDernierUpdateEnfants": "2026-11-20 15:22:38.000",
+    "dateDernierUpdateEnfants": "2026-12-03 12:33:10.000",
     "phase_competitionId": "30813"
    },
    {
@@ -294,7 +294,7 @@
     "phaseId": "87394",
     "libelle": "U15M DPR FINALITES PLACE 5 A 6 - MATCH 4",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-09-19\",\"date_fin\":\"2026-09-19\"}]",
-    "dateDernierUpdateEnfants": "2026-11-20 15:22:38.000",
+    "dateDernierUpdateEnfants": "2026-12-03 09:58:22.000",
     "phase_competitionId": "30813"
    },
    {
@@ -303,7 +303,7 @@
     "phaseId": "87396",
     "libelle": "U15M DPR FINALITES PLACE 1/2 - V1/V2 (20/09/26)",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-09-20\",\"date_fin\":\"2026-09-20\"}]",
-    "dateDernierUpdateEnfants": "2026-10-05 10:01:04.000",
+    "dateDernierUpdateEnfants": "2026-12-03 12:38:04.000",
     "phase_competitionId": "30813"
    },
    {
@@ -312,7 +312,7 @@
     "phaseId": "87396",
     "libelle": "U15M DPR FINALITES PLACE 3/4 - P1/P2 (20/09/26)",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-09-20\",\"date_fin\":\"2026-09-20\"}]",
-    "dateDernierUpdateEnfants": "2026-12-03 00:58:04.000",
+    "dateDernierUpdateEnfants": "2026-12-03 10:08:07.000",
     "phase_competitionId": "30813"
    },
    {
@@ -321,7 +321,7 @@
     "phaseId": "87397",
     "libelle": "U15M DPR FINALITES PLACE 5/6 - V3/V4 (20/09/26)",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-09-20\",\"date_fin\":\"2026-09-20\"}]",
-    "dateDernierUpdateEnfants": "2026-12-03 00:58:04.000",
+    "dateDernierUpdateEnfants": "2026-12-03 09:53:08.000",
     "phase_competitionId": "30813"
    },
    {
