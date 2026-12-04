@@ -11,7 +11,6 @@ hist_json = os.path.join(DD, 'history.json')
 history = json.load(open(hist_json)) if os.path.exists(hist_json) else {}
 
 TEAM_ID = '1846931'   # USC MAISONS-LAFFITTE HB
-USC_LABEL = 'USML'
 # Adversaire : détection automatique du prochain match de poule sans score
 # (tools/adv.py, d'après data/rencontres.json) ; libellés dérivés automatiquement.
 import adv
@@ -267,7 +266,6 @@ def avg(tot, k, n):
 # ---- KPI
 def rank_kpi(row, poule_info, nomcarte, classe):
     pts, j = int(row['point']), int(row['joue'])
-    d = int(row.get('butPlus', 0)) - int(row.get('butMoins', 0)) if row.get('butPlus') is not None else 0
     return {'classe': classe, 'nom': nomcarte, 'rang': rang(row['place']), 'pts': pts, 'j': j, 'poule': poule_info}
 
 kpi_usc = rank_kpi(stand_usc, poule_usc_info, 'Classement USML', 'nous')
@@ -286,9 +284,6 @@ adv_l5 = sorted(ADV_SHEETS, key=lambda s: s.get('date') or '')[-5:]
 def l5_avg(sheets, k):
     n = len(sheets)
     return sum(s.get(k, 0) for s in sheets) / n if n else 0.0
-
-def l5_ecart(sheets):
-    return l5_avg(sheets, 'buts_marques') - l5_avg(sheets, 'buts_encaisses')
 
 # ---- forme
 def res_letter(dp):
@@ -336,9 +331,6 @@ def sfp(v):
 def drow(label, vu, va):
     return f'<tr><td class="team">{esc(label)}</td><td><b>{vu}</b></td><td><b>{va}</b></td></tr>'
 
-def avg_signed(tot, key, n, neg=False):
-    return sfp(-avg(tot, key, n) if neg else avg(tot, key, n)) if n else '\u2014'
-
 def par_excl(tot_num, tot_excl):
     return tot_num / tot_excl if tot_excl else 0.0
 
@@ -382,22 +374,7 @@ j_u = int(stand_usc.get('joue', 0) or 0)
 bp_a, bc_a = int(adv_row.get('butPlus', 0) or 0), int(adv_row.get('butMoins', 0) or 0)
 j_a = int(adv_row.get('joue', 0) or 0)
 
-# ---- plan de match, score estimé, confrontations directes et communes
-def median(vals):
-    v = sorted(vals)
-    n = len(v)
-    if not n:
-        return 0.0
-    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
-
-def sfv(v):
-    s = sfp(v)
-    return s[:-2] if s.endswith(',0') else s
-
-def sfi(v):
-    s = f'{round(v):+d}'
-    return '0' if s in ('+0', '-0') else s
-
+# ---- confrontations directes et adversaires communs
 def ec_txt(v):
     return '0' if v == 0 else f'{v:+d}'
 
@@ -420,12 +397,6 @@ def comp_kw(sheets):
     if len(kws) == 1:
         return kws[0]
     return ', '.join(kws[:-1]) + ' et ' + kws[-1]
-
-def top_scorer(buters, total):
-    if not buters or not total:
-        return None, 0
-    nmn, b = max(buters.items(), key=lambda kv: kv[1])
-    return nmn, round(b / total * 100)
 
 INV = {'V': 'D', 'N': 'N', 'D': 'V'}
 RES_COLOR = {'V': 'var(--win)', 'N': 'var(--draw)', 'D': 'var(--loss)'}
@@ -508,7 +479,7 @@ nul_top = max(P['models'], key=lambda kv: kv[1][1])[0]
 if n2p > n1p:
     nul_small = f' <small>({n1p}\u00a0\u00e0 {n2p}\u00a0% selon le mod\u00e8le, {esc(nul_top)} est le plus haut)</small>'
 else:
-    nul_small = f' <small>(identique pour les 4 mod\u00e8les)</small>'
+    nul_small = ' <small>(identique pour les 4 mod\u00e8les)</small>'
 
 def prob_seg(p, cls):
     lab = f'{p} %' if p >= 12 else ''

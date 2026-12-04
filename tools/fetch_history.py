@@ -93,7 +93,7 @@ for c in COMPS:
             for j in range(1, 9):
                 try:
                     m = block('competitions---rencontre-list', {**base, 'ext_poule_id': pid, 'numero_journee': str(j)})
-                except Exception as e:
+                except Exception:
                     break
                 ren = m.get('rencontres') or []
                 if not ren:

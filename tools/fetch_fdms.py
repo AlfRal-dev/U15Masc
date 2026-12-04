@@ -152,11 +152,6 @@ def parse_pdf(path, code):
     return {'code': code, 'recevant': rec, 'visiteur': vis,
             'rosters': {k: sorted(v) for k, v in rosters.items()}, 'actions': actions}
 
-def side_of(vq):
-    if vq in ('REC', 'VIS'):
-        return vq
-    return None
-
 def compute(stats, our_label):
     """our_label: libellé exact de notre équipe (recevant ou visiteur de la feuille)."""
     our = 'REC' if stats['recevant'] == our_label else 'VIS'
