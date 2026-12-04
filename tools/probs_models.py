@@ -360,23 +360,23 @@ def main():
 
     pa = P['params']
     print('=== ENTRÉES ===')
-    print(f"feuilles USC : {len(usc_sheets)}  feuilles Sud Yvelines : {len(adv_sheets)}")
+    print(f"feuilles USC : {len(usc_sheets)}  feuilles {adv_t} : {len(adv_sheets)}")
     print('USC  (date, adversaire, buts-encaissés, qualité adv) :')
     for s, q, w in zip(usc_sheets, pa['Fu']['quals'], pa['Fu']['ws']):
         print(f"  {s['date'][:10]} {s['adversaire'][:38]:38s} {s['buts_marques']:2d}-{s['buts_encaisses']:2d}"
               f"  w={w:.2f} q_adv={q:+.1f}")
-    print('SY   (date, adversaire, buts-encaissés, qualité adv) :')
+    print(f"{adv_t}   (date, adversaire, buts-encaissés, qualité adv) :")
     for s, q, w in zip(adv_sheets, pa['Fa']['quals'], pa['Fa']['ws']):
         print(f"  {s['date'][:10]} {s['adversaire'][:38]:38s} {s['buts_marques']:2d}-{s['buts_encaisses']:2d}"
               f"  w={w:.2f} q_adv={q:+.1f}")
     print(f"\npool de matchs officiels connus : {len(pa['pool'])}")
-    print(f"matchs de la poule 199625 (Elo) : {pa['n_poule']}  (nuls observés -> delta = {pa['delta']:.3f})")
+    print(f"matchs de la poule (Elo) : {pa['n_poule']}  (nuls observés -> delta = {pa['delta']:.3f})")
     print('\n=== PARAMÈTRES ===')
     print(f"lambda USML = {pa['lam_u']:.2f} buts   (att {pa['Fu']['lam_att']:.2f} / déf {pa['Fa']['lam_def']:.2f})")
-    print(f"lambda SY   = {pa['lam_a']:.2f} buts   (att {pa['Fa']['lam_att']:.2f} / déf {pa['Fu']['lam_def']:.2f})")
+    print(f"lambda {adv_t} = {pa['lam_a']:.2f} buts   (att {pa['Fa']['lam_att']:.2f} / déf {pa['Fu']['lam_def']:.2f})")
     print(f"marge attendue D = {pa['lam_u']-pa['lam_a']:+.2f}   sigma = {pa['sig']:.2f}")
     print(f"dispersion r (binomiale négative) = {pa['r_nb']}")
-    print(f"q_next SY = {pa['Fu']['q_next']:+.1f}   q_next USML = {pa['Fa']['q_next']:+.1f}")
+    print(f"q_next {adv_t} = {pa['Fu']['q_next']:+.1f}   q_next USML = {pa['Fa']['q_next']:+.1f}")
     print('ratings Elo (poule, K=32, départ 1500, terrain 0) :')
     for k, v in sorted(pa['ratings'].items(), key=lambda kv: -kv[1]):
         print(f"  {v:7.1f}  {k}")

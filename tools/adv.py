@@ -23,6 +23,7 @@ FALLBACK_ADV = 'SUD YVELINES HB LE PERRAY RAMBOUILLET (U15M)'
 OVERRIDES = {
     'SUD YVELINES HB LE PERRAY RAMBOUILLET (U15M)': ('Sud Yvelines HB', 'Sud Yvelines'),
     'USC MAISONS-LAFFITTE HB': ('USML Maisons-Laffitte', 'USML'),
+    'SQY HB TRAPPES MONTIGNY (U15M3)': ('SQY HB Trappes (3)', 'Trappes (3)'),
 }
 
 def next_opponent(dd=None):
