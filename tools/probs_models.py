@@ -42,6 +42,29 @@ def norm(s):
     return re.sub(r'\s+', ' ', (s or '').upper()).strip()
 
 
+def _has_u15m(s):
+    return bool(re.search(r'U15M', s))
+
+
+def same_team(a, b):
+    """Égalité de libellés d'équipes en tolérant le suffixe de sélection :
+    « X HB LE PERRAY RAMBOUILLET » (feuille FDME) == « X HB LE PERRAY
+    RAMBOUILLET (U15M) » (données officielles). Le suffixe n'est retiré que
+    si l'autre libellé n'a aucune mention U15M ; les numéros d'équipe
+    numériques (2), (3)... sont conservés (équipes distinctes)."""
+    a, b = norm(a), norm(b)
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    for x, y in ((a, b), (b, a)):
+        if _has_u15m(x) and not _has_u15m(y):
+            x2 = re.sub(r'\(\s*U15M[^)]*\)', ' ', x)
+            if re.sub(r'\s+', ' ', x2).strip() == y:
+                return True
+    return False
+
+
 def wmean(vals, ws):
     return sum(v * w for v, w in zip(vals, ws)) / sum(ws) if ws else 0.0
 
@@ -173,7 +196,7 @@ def sheet_quals(sheets, history, team_pred):
         d = (s.get('date') or '9999')[:10]
         opp = norm(s.get('adversaire'))
         pool = build_pool(history, before=d)
-        marg, _, _ = team_rows(pool, lambda e: norm(e) == opp, excl_pred=team_pred)
+        marg, _, _ = team_rows(pool, lambda e: same_team(e, opp), excl_pred=team_pred)
         quals.append(shrunk(marg))
     return quals
 
@@ -230,7 +253,7 @@ def backtest(usc_sheets, adv_sheets, history, usc_pred, adv_pred, teams_meta):
             if not pool_b:
                 continue
             opp_lbl = norm(s.get('adversaire'))
-            marg_O, gf_O, ga_O = team_rows(pool_b, lambda e: norm(e) == opp_lbl,
+            marg_O, gf_O, ga_O = team_rows(pool_b, lambda e: same_team(e, opp_lbl),
                                            excl_pred=team_pred)
             ligue = sum((t[3] + t[4]) / 2.0 for t in pool_b) / len(pool_b)
             n_O = len(gf_O)
@@ -244,7 +267,7 @@ def backtest(usc_sheets, adv_sheets, history, usc_pred, adv_pred, teams_meta):
                 dd = (sp.get('date') or '9999')[:10]
                 pool_sp = build_pool(history, before=dd)
                 o = norm(sp.get('adversaire'))
-                mg, _, _ = team_rows(pool_sp, lambda e: norm(e) == o, excl_pred=team_pred)
+                mg, _, _ = team_rows(pool_sp, lambda e: same_team(e, o), excl_pred=team_pred)
                 quals.append(shrunk(mg))
             qbar = sum(quals) / len(quals) if quals else 0.0
             ws = weights(len(prior))
@@ -265,8 +288,8 @@ def backtest(usc_sheets, adv_sheets, history, usc_pred, adv_pred, teams_meta):
             # Elo : uniquement si le match testé est un match officiel de la poule
             m_test = next((t for t in pool_full
                            if t[0] == d and t[5] == POULE_ID and
-                           ((team_pred(t[1]) and norm(t[2]) == opp_lbl) or
-                            (team_pred(t[2]) and norm(t[1]) == opp_lbl))), None)
+                           ((team_pred(t[1]) and same_team(t[2], opp_lbl)) or
+                            (team_pred(t[2]) and same_team(t[1], opp_lbl)))), None)
             if m_test is not None:
                 pm_ = [t for t in pool_b if t[5] == POULE_ID]
                 if pm_:
@@ -372,11 +395,11 @@ def main():
     print(f"\npool de matchs officiels connus : {len(pa['pool'])}")
     print(f"matchs de la poule (Elo) : {pa['n_poule']}  (nuls observés -> delta = {pa['delta']:.3f})")
     print('\n=== PARAMÈTRES ===')
-    print(f"lambda USML = {pa['lam_u']:.2f} buts   (att {pa['Fu']['lam_att']:.2f} / déf {pa['Fa']['lam_def']:.2f})")
-    print(f"lambda {adv_t} = {pa['lam_a']:.2f} buts   (att {pa['Fa']['lam_att']:.2f} / déf {pa['Fu']['lam_def']:.2f})")
+    print(f"lambda USML = {pa['lam_u']:.2f} buts   [moy. att USML {pa['Fu']['lam_att']:.2f} / déf {adv_t} {pa['Fa']['lam_def']:.2f}]")
+    print(f"lambda {adv_t} = {pa['lam_a']:.2f} buts   [moy. att {adv_t} {pa['Fa']['lam_att']:.2f} / déf USML {pa['Fu']['lam_def']:.2f}]")
     print(f"marge attendue D = {pa['lam_u']-pa['lam_a']:+.2f}   sigma = {pa['sig']:.2f}")
     print(f"dispersion r (binomiale négative) = {pa['r_nb']}")
-    print(f"q_next {adv_t} = {pa['Fu']['q_next']:+.1f}   q_next USML = {pa['Fa']['q_next']:+.1f}")
+    print(f"q_next ({adv_t} vu depuis les feuilles USML) = {pa['Fu']['q_next']:+.1f}   q_next (USML vu depuis les feuilles {adv_t}) = {pa['Fa']['q_next']:+.1f}")
     print('ratings Elo (poule, K=32, départ 1500, terrain 0) :')
     for k, v in sorted(pa['ratings'].items(), key=lambda kv: -kv[1]):
         print(f"  {v:7.1f}  {k}")

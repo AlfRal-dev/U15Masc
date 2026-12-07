@@ -585,6 +585,9 @@ def _num(v):
         return None
 
 def opp_court(lbl):
+    p = adv.pretty(lbl)[0]
+    if p:
+        return p
     t = re.sub(r'\s*\(.*$', '', lbl or '').strip()
     tk = t.split()
     if len(tk) > 1 and tk[0].upper() in ('AS', 'US', 'CO', 'CA', 'ES', 'ENT', 'USC'):
