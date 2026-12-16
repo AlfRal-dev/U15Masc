@@ -1123,7 +1123,13 @@ def logo_img(src, alt):
         return ''
     return f'<img class="logo" src="{LOGO_BASE}{src.rsplit(".", 1)[0]}.webp" alt="{esc(alt)}" loading="lazy">'
 
+def logo_url(src):
+    if not src:
+        return ''
+    return f'{LOGO_BASE}{src.rsplit(".", 1)[0]}.webp'
+
 logo_usc = logo_img(stand_usc.get('structure_logo'), 'USC Maisons-Laffitte HB')
+logo_usc_url = logo_url(stand_usc.get('structure_logo'))
 logo_adv = logo_img(adv_row.get('structure_logo') if adv_row else '', ADV_LABEL)
 
 gen = datetime.date.today().strftime('%d/%m/%Y')
@@ -1134,6 +1140,7 @@ html = (html
   .replace('__KPI_ADV_RANK__', f"{rang(adv_row['place'])} \u00b7 {adv_row['point']} pts \u00b7 {esc(poule_adv_info or '3\u00b0/4\u00b0 div')}")
   .replace('__LOGO_USC__', logo_usc)
   .replace('__LOGO_ADV__', logo_adv)
+  .replace('__LOGO_USC_URL__', esc(logo_usc_url))
   .replace('__ADV_NAME__', esc(ADV_LABEL))
   .replace('__ADV_T_NAME__', esc(ADV_T))
   .replace('__MATCH_LINE1__', esc(match_line1))
