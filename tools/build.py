@@ -350,8 +350,8 @@ disc_rows = (drow("2' reçues", fr(avg(TOT_U, 'deux_reçues', N_U)), fr(avg(TOT_
              + drow("2' données", fr(avg(TOT_U, 'deux_donnees', N_U)), fr(avg(TOT_A, 'deux_donnees', N_A)))
              + drow('7m marqués', fr(avg(TOT_U, 'buts_7m', N_U)), fr(avg(TOT_A, 'buts_7m', N_A)))
              + drow('7m subis', fr(avg(TOT_U, 'buts_7m_adv', N_U)), fr(avg(TOT_A, 'buts_7m_adv', N_A)))
-             + drow('Écart net en supériorité (par exclusion)', sfp(sup_u), sfp(sup_a))
-             + drow('Écart net en infériorité (par exclusion)', sfp(inf_u), sfp(inf_a)))
+             + drow('Écart (sup.)', sfp(sup_u), sfp(sup_a))
+             + drow('Écart (inf.)', sfp(inf_u), sfp(inf_a)))
 
 u2, a2 = avg(TOT_U, 'deux_reçues', N_U), avg(TOT_A, 'deux_reçues', N_A)
 p2_u = "L'USML se pénalise plus que son adversaire" if u2 > a2 else "L'USML est plus disciplinée que son adversaire"
