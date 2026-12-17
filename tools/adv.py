@@ -4,9 +4,12 @@
 
 `next_opponent()` lit data/rencontres.json (produit par fetch_matches.py) :
 le prochain adversaire est l'équipe opposée à l'USC dans le premier match de
-la poule dont le score n'est pas encore connu. Si le fichier est absent ou
-qu'aucun match à venir n'est trouvé, elle retourne None et les scripts
-retombent sur FALLBACK_ADV.
+la poule dont le score n'est pas encore connu. Si le calendrier des matchs à
+venir n'est pas encore publié (aucun match sans score), elle retourne
+l'adversaire du dernier match USC déjà joué : le rapport reste cohérent en
+devenant un bilan du dernier adversaire, et basculera tout seul sur le
+prochain adversaire dès sa publication. Si le fichier est absent ou illisible,
+elle retourne None et les scripts retombent sur FALLBACK_ADV.
 
 Utilisé par fetch_fdms.py, fetch_history.py, build.py et probs_models.py :
 plus aucune constante « adversaire » à modifier à la main.
@@ -26,9 +29,21 @@ OVERRIDES = {
     'SQY HB TRAPPES MONTIGNY (U15M3)': ('SQY HB Trappes (3)', 'Trappes (3)'),
 }
 
+def _scored(s_me, s_opp):
+    """True si les deux scores sont numériques (int convertissables) et non 0-0.
+    Les statuts non numériques du site FFHB ('PE' perdant, 'FO' forfait...)
+    sont traités comme non joués."""
+    if s_me in (None, '') or s_opp in (None, ''):
+        return False
+    try:
+        return not (int(s_me) == 0 and int(s_opp) == 0)
+    except (TypeError, ValueError):
+        return False
+
 def next_opponent(dd=None):
     """Libellé exact du prochain adversaire de l'USC (1er match sans score,
-    par date croissante), ou None si indéterminable."""
+    par date croissante). À défaut de match à venir publié, adversaire du
+    dernier match USC joué (par date décroissante). None si indéterminable."""
     path = os.path.join(dd or DD, 'rencontres.json')
     if not os.path.exists(path):
         return None
@@ -36,7 +51,7 @@ def next_opponent(dd=None):
         ren = json.load(open(path))
     except Exception:
         return None
-    cand = []
+    future, played = [], []
     for r in ren:
         e1 = (r.get('equipe1Libelle') or '').strip()
         e2 = (r.get('equipe2Libelle') or '').strip()
@@ -48,10 +63,14 @@ def next_opponent(dd=None):
             continue
         if not opp:
             continue
-        if s_me in (None, '') or s_opp in (None, '') or (str(s_me) == '0' and str(s_opp) == '0'):
-            cand.append((r.get('date') or '9999', opp))
-    cand.sort()
-    return cand[0][1] if cand else None
+        date = r.get('date') or '9999'
+        if _scored(s_me, s_opp):
+            played.append((date, opp))
+        else:
+            future.append((date, opp))
+    if future:
+        return sorted(future)[0][1]
+    return max(played)[1] if played else None
 
 
 def split_suffix(label):

@@ -109,8 +109,16 @@ def tranche_lab(i):
     return f"{i*5}–{(i+1)*5}"
 
 def played(r):
+    """Match avec un score numérique : les statuts non numériques du site FFHB
+    ('PE' perdant, 'FO' forfait...) comptent comme non joués."""
     s1, s2 = r.get('equipe1Score'), r.get('equipe2Score')
-    return s1 not in (None, '') and s2 not in (None, '')
+    if s1 in (None, '') or s2 in (None, ''):
+        return False
+    try:
+        int(s1); int(s2)
+    except (TypeError, ValueError):
+        return False
+    return True
 
 def nd(r):
     return played(r) and str(r['equipe1Score']) == '0' and str(r['equipe2Score']) == '0'
@@ -1112,8 +1120,19 @@ if next_items:
         match_line1, match_line2 = 'Championnat', 'À venir'
     match_meta = f'{fmt_date_long(dt)} · {fmt_time(dt)} · {"Domicile" if dom else "Extérieur"}'
 else:
-    match_line1, match_line2 = 'Championnat', 'À venir'
-    match_meta = 'Aucun match programmé dans les données'
+    # Calendrier à venir non publié : affichage du dernier match USC joué.
+    last = [it for it in usc_hist if played(it['r']) and not nd(it['r'])]
+    if last:
+        r0, dp0 = last[-1]['r'], last[-1]['dp']
+        d0 = r0.get('date')
+        match_line1 = 'Coupe des Yvelines' if 'COUPE' in (r0.get('competition') or '').upper() else 'Championnat'
+        match_line2 = f'Journée {r0["journeeNumero"]}' if r0.get('journeeNumero') else 'Dernier match joué'
+        res0 = 'Victoire' if dp0[2] > dp0[3] else ('Nul' if dp0[2] == dp0[3] else 'Défaite')
+        match_meta = (f'{fmt_date_long(d0)} · {fmt_time(d0)} · '
+                      f'{"Domicile" if dp0[0] else "Extérieur"} · {res0} {dp0[2]}-{dp0[3]}')
+    else:
+        match_line1, match_line2 = 'Championnat', 'À venir'
+        match_meta = 'Aucun match programmé dans les données'
 
 
 LOGO_BASE = 'https://media-logos-clubs.ffhandball.fr/128/'

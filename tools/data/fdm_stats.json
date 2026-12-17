@@ -7117,6 +7117,1340 @@
    ]
   },
   {
+   "buts_marques": 32,
+   "buts_encaisses": 30,
+   "arrets": 28,
+   "deux_reçues": 1,
+   "deux_donnees": 2,
+   "buts_7m": 2,
+   "buts_7m_adv": 4,
+   "avertissements": 2,
+   "avertissements_donnees": 0,
+   "tranches": {
+    "0": 0,
+    "1": -1,
+    "2": 2,
+    "3": 2,
+    "4": 1,
+    "5": -1,
+    "6": -1,
+    "7": 1,
+    "8": 0,
+    "9": 0,
+    "10": -1,
+    "11": 0,
+    "12": 0
+   },
+   "tranches_m": {
+    "0": 5,
+    "1": 3,
+    "2": 4,
+    "3": 4,
+    "4": 4,
+    "5": 2,
+    "6": 2,
+    "7": 4,
+    "8": 1,
+    "9": 3,
+    "10": 0,
+    "11": 0,
+    "12": 0
+   },
+   "tranches_c": {
+    "0": 5,
+    "1": 4,
+    "2": 2,
+    "3": 2,
+    "4": 3,
+    "5": 3,
+    "6": 3,
+    "7": 3,
+    "8": 1,
+    "9": 3,
+    "10": 1,
+    "11": 0,
+    "12": 0
+   },
+   "_actions_exclues": 0,
+   "gk_our": {
+    "BOYER William": 28
+   },
+   "gk_opp": {
+    "SAADI Sofiane": 9
+   },
+   "excl_our": {
+    "MARTIN Theo": 1
+   },
+   "excl_opp": {
+    "PROD'HOMME Kenzo": 1,
+    "KHAYAT Yassine": 1
+   },
+   "half_min": 25,
+   "notre_cote": "REC",
+   "buts_sup_num": 0,
+   "buts_inf_num": 0,
+   "actions": [
+    {
+     "t": 21,
+     "s1": 0,
+     "s2": 1,
+     "type": "but",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 40,
+     "s1": 0,
+     "s2": 2,
+     "type": "but",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 76,
+     "s1": 0,
+     "s2": 3,
+     "type": "but",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 127,
+     "s1": 0,
+     "s2": 3,
+     "type": "tir",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 127,
+     "s1": 0,
+     "s2": 3,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 145,
+     "s1": 0,
+     "s2": 4,
+     "type": "but",
+     "qui": "HAMADOUCHE Ilyes",
+     "cote": "VIS"
+    },
+    {
+     "t": 162,
+     "s1": 1,
+     "s2": 4,
+     "type": "but",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 177,
+     "s1": 2,
+     "s2": 4,
+     "type": "but",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 199,
+     "s1": 2,
+     "s2": 4,
+     "type": "tir",
+     "qui": "HAMADOUCHE Ilyes",
+     "cote": "VIS"
+    },
+    {
+     "t": 214,
+     "s1": 3,
+     "s2": 4,
+     "type": "but",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 224,
+     "s1": 3,
+     "s2": 5,
+     "type": "but",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 242,
+     "s1": 4,
+     "s2": 5,
+     "type": "but",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 286,
+     "s1": 5,
+     "s2": 5,
+     "type": "but",
+     "qui": "MARTIN Theo",
+     "cote": "REC"
+    },
+    {
+     "t": 303,
+     "s1": 5,
+     "s2": 5,
+     "type": "tir",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 303,
+     "s1": 5,
+     "s2": 5,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 324,
+     "s1": 5,
+     "s2": 5,
+     "type": "tir",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 325,
+     "s1": 5,
+     "s2": 5,
+     "type": "arret",
+     "qui": "SAADI Sofiane",
+     "cote": "VIS"
+    },
+    {
+     "t": 333,
+     "s1": 5,
+     "s2": 6,
+     "type": "but",
+     "qui": "BUSIGNY Jayan",
+     "cote": "VIS"
+    },
+    {
+     "t": 361,
+     "s1": 5,
+     "s2": 6,
+     "type": "tir",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 381,
+     "s1": 5,
+     "s2": 6,
+     "type": "tir",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 382,
+     "s1": 5,
+     "s2": 6,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 396,
+     "s1": 5,
+     "s2": 7,
+     "type": "but7m",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 418,
+     "s1": 5,
+     "s2": 7,
+     "type": "tir",
+     "qui": "HAMADOUCHE Ilyes",
+     "cote": "VIS"
+    },
+    {
+     "t": 419,
+     "s1": 5,
+     "s2": 7,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 437,
+     "s1": 6,
+     "s2": 7,
+     "type": "but",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 452,
+     "s1": 6,
+     "s2": 7,
+     "type": "tir",
+     "qui": "KHAYAT Yassine",
+     "cote": "VIS"
+    },
+    {
+     "t": 457,
+     "s1": 6,
+     "s2": 7,
+     "type": "tir",
+     "qui": "GUILLAUME Hugo",
+     "cote": "REC"
+    },
+    {
+     "t": 466,
+     "s1": 6,
+     "s2": 8,
+     "type": "but",
+     "qui": "BUSIGNY Jayan",
+     "cote": "VIS"
+    },
+    {
+     "t": 474,
+     "s1": 7,
+     "s2": 8,
+     "type": "but",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 489,
+     "s1": 7,
+     "s2": 8,
+     "type": "tir",
+     "qui": "HAMADOUCHE Ilyes",
+     "cote": "VIS"
+    },
+    {
+     "t": 490,
+     "s1": 7,
+     "s2": 8,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 519,
+     "s1": 7,
+     "s2": 8,
+     "type": "tir",
+     "qui": "BUSIGNY Jayan",
+     "cote": "VIS"
+    },
+    {
+     "t": 519,
+     "s1": 7,
+     "s2": 8,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 542,
+     "s1": 8,
+     "s2": 8,
+     "type": "but",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 556,
+     "s1": 8,
+     "s2": 9,
+     "type": "but",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 577,
+     "s1": 8,
+     "s2": 9,
+     "type": "tir",
+     "qui": "GUILLAUME Hugo",
+     "cote": "REC"
+    },
+    {
+     "t": 578,
+     "s1": 8,
+     "s2": 9,
+     "type": "arret",
+     "qui": "SAADI Sofiane",
+     "cote": "VIS"
+    },
+    {
+     "t": 623,
+     "s1": 8,
+     "s2": 10,
+     "type": "but",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 637,
+     "s1": 9,
+     "s2": 10,
+     "type": "but",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 654,
+     "s1": 10,
+     "s2": 10,
+     "type": "but",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 677,
+     "s1": 10,
+     "s2": 11,
+     "type": "but",
+     "qui": "DIAKHITE Mokhtar",
+     "cote": "VIS"
+    },
+    {
+     "t": 733,
+     "s1": 11,
+     "s2": 11,
+     "type": "but7m",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 742,
+     "s1": 11,
+     "s2": 11,
+     "type": "tempsmort",
+     "qui": "Visiteur",
+     "cote": "VIS"
+    },
+    {
+     "t": 751,
+     "s1": 11,
+     "s2": 11,
+     "type": "tir",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 770,
+     "s1": 12,
+     "s2": 11,
+     "type": "but",
+     "qui": "MARTIN Theo",
+     "cote": "REC"
+    },
+    {
+     "t": 799,
+     "s1": 12,
+     "s2": 11,
+     "type": "tir",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 799,
+     "s1": 12,
+     "s2": 11,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 823,
+     "s1": 12,
+     "s2": 11,
+     "type": "tir",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 861,
+     "s1": 12,
+     "s2": 11,
+     "type": "tir",
+     "qui": "KHAYAT Yassine",
+     "cote": "VIS"
+    },
+    {
+     "t": 910,
+     "s1": 12,
+     "s2": 11,
+     "type": "tir",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 910,
+     "s1": 12,
+     "s2": 11,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 937,
+     "s1": 13,
+     "s2": 11,
+     "type": "but",
+     "qui": "CAZAOULOU Axel (Né.e CAZAOULOU LAMOUCHE)",
+     "cote": "REC"
+    },
+    {
+     "t": 1006,
+     "s1": 14,
+     "s2": 11,
+     "type": "but",
+     "qui": "MARTIN Theo",
+     "cote": "REC"
+    },
+    {
+     "t": 1065,
+     "s1": 14,
+     "s2": 12,
+     "type": "but",
+     "qui": "KHAYAT Yassine",
+     "cote": "VIS"
+    },
+    {
+     "t": 1089,
+     "s1": 15,
+     "s2": 12,
+     "type": "but",
+     "qui": "BIDAULT Valentin",
+     "cote": "REC"
+    },
+    {
+     "t": 1112,
+     "s1": 16,
+     "s2": 12,
+     "type": "but",
+     "qui": "HERTEL-ANDRAULT Jules",
+     "cote": "REC"
+    },
+    {
+     "t": 1125,
+     "s1": 16,
+     "s2": 12,
+     "type": "tir",
+     "qui": "BUSIGNY Jayan",
+     "cote": "VIS"
+    },
+    {
+     "t": 1126,
+     "s1": 16,
+     "s2": 12,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 1154,
+     "s1": 16,
+     "s2": 13,
+     "type": "but",
+     "qui": "KHAYAT Yassine",
+     "cote": "VIS"
+    },
+    {
+     "t": 1166,
+     "s1": 16,
+     "s2": 13,
+     "type": "avert",
+     "qui": "FEILLARD Lucas",
+     "cote": "REC"
+    },
+    {
+     "t": 1203,
+     "s1": 16,
+     "s2": 13,
+     "type": "tir",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 1203,
+     "s1": 16,
+     "s2": 13,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 1221,
+     "s1": 17,
+     "s2": 13,
+     "type": "but",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 1241,
+     "s1": 17,
+     "s2": 14,
+     "type": "but",
+     "qui": "DIAKHITE Mokhtar",
+     "cote": "VIS"
+    },
+    {
+     "t": 1265,
+     "s1": 17,
+     "s2": 15,
+     "type": "but",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 1296,
+     "s1": 18,
+     "s2": 15,
+     "type": "but",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 1333,
+     "s1": 19,
+     "s2": 15,
+     "type": "but",
+     "qui": "HERTEL-ANDRAULT Jules",
+     "cote": "REC"
+    },
+    {
+     "t": 1355,
+     "s1": 19,
+     "s2": 16,
+     "type": "but",
+     "qui": "ABES Ziane",
+     "cote": "VIS"
+    },
+    {
+     "t": 1380,
+     "s1": 19,
+     "s2": 16,
+     "type": "tir",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 1381,
+     "s1": 19,
+     "s2": 16,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 1385,
+     "s1": 20,
+     "s2": 16,
+     "type": "but",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 1415,
+     "s1": 20,
+     "s2": 16,
+     "type": "tir",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 1457,
+     "s1": 20,
+     "s2": 16,
+     "type": "tir",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 1458,
+     "s1": 20,
+     "s2": 16,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 1491,
+     "s1": 20,
+     "s2": 16,
+     "type": "tir",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 1492,
+     "s1": 20,
+     "s2": 16,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 1544,
+     "s1": 21,
+     "s2": 16,
+     "type": "but",
+     "qui": "CAZAOULOU Axel (Né.e CAZAOULOU LAMOUCHE)",
+     "cote": "REC"
+    },
+    {
+     "t": 1564,
+     "s1": 21,
+     "s2": 16,
+     "type": "tir",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 1573,
+     "s1": 21,
+     "s2": 16,
+     "type": "avert",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 1585,
+     "s1": 21,
+     "s2": 17,
+     "type": "but7m",
+     "qui": "KHAYAT Yassine",
+     "cote": "VIS"
+    },
+    {
+     "t": 1614,
+     "s1": 21,
+     "s2": 17,
+     "type": "tir",
+     "qui": "BUSIGNY Jayan",
+     "cote": "VIS"
+    },
+    {
+     "t": 1615,
+     "s1": 21,
+     "s2": 17,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 1651,
+     "s1": 21,
+     "s2": 17,
+     "type": "tir",
+     "qui": "BUSIGNY Jayan",
+     "cote": "VIS"
+    },
+    {
+     "t": 1652,
+     "s1": 21,
+     "s2": 17,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 1666,
+     "s1": 22,
+     "s2": 17,
+     "type": "but",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 1682,
+     "s1": 22,
+     "s2": 18,
+     "type": "but",
+     "qui": "BUSIGNY Jayan",
+     "cote": "VIS"
+    },
+    {
+     "t": 1724,
+     "s1": 22,
+     "s2": 18,
+     "type": "tir",
+     "qui": "JUDALET Gabin",
+     "cote": "VIS"
+    },
+    {
+     "t": 1724,
+     "s1": 22,
+     "s2": 18,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 1737,
+     "s1": 22,
+     "s2": 19,
+     "type": "but7m",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 1788,
+     "s1": 22,
+     "s2": 19,
+     "type": "tir",
+     "qui": "HAMADOUCHE Ilyes",
+     "cote": "VIS"
+    },
+    {
+     "t": 1788,
+     "s1": 22,
+     "s2": 19,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 1812,
+     "s1": 22,
+     "s2": 20,
+     "type": "but",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 1840,
+     "s1": 22,
+     "s2": 21,
+     "type": "but",
+     "qui": "HAMADOUCHE Ilyes",
+     "cote": "VIS"
+    },
+    {
+     "t": 1889,
+     "s1": 22,
+     "s2": 21,
+     "type": "tir",
+     "qui": "GUILLAUME Hugo",
+     "cote": "REC"
+    },
+    {
+     "t": 1890,
+     "s1": 22,
+     "s2": 21,
+     "type": "arret",
+     "qui": "SAADI Sofiane",
+     "cote": "VIS"
+    },
+    {
+     "t": 1895,
+     "s1": 22,
+     "s2": 21,
+     "type": "tir",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 1895,
+     "s1": 22,
+     "s2": 21,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 1904,
+     "s1": 23,
+     "s2": 21,
+     "type": "but",
+     "qui": "GUILLAUME Hugo",
+     "cote": "REC"
+    },
+    {
+     "t": 1926,
+     "s1": 23,
+     "s2": 21,
+     "type": "tir",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 1927,
+     "s1": 23,
+     "s2": 21,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 1984,
+     "s1": 23,
+     "s2": 21,
+     "type": "tir",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 1984,
+     "s1": 23,
+     "s2": 21,
+     "type": "arret",
+     "qui": "SAADI Sofiane",
+     "cote": "VIS"
+    },
+    {
+     "t": 1996,
+     "s1": 23,
+     "s2": 21,
+     "type": "tir",
+     "qui": "FEILLARD Lucas",
+     "cote": "REC"
+    },
+    {
+     "t": 1996,
+     "s1": 23,
+     "s2": 21,
+     "type": "arret",
+     "qui": "SAADI Sofiane",
+     "cote": "VIS"
+    },
+    {
+     "t": 2028,
+     "s1": 23,
+     "s2": 22,
+     "type": "but7m",
+     "qui": "KHAYAT Yassine",
+     "cote": "VIS"
+    },
+    {
+     "t": 2060,
+     "s1": 24,
+     "s2": 22,
+     "type": "but",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 2065,
+     "s1": 24,
+     "s2": 22,
+     "type": "excl2",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 2134,
+     "s1": 25,
+     "s2": 22,
+     "type": "but",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 2172,
+     "s1": 26,
+     "s2": 22,
+     "type": "but",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 2184,
+     "s1": 26,
+     "s2": 23,
+     "type": "but",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 2246,
+     "s1": 26,
+     "s2": 23,
+     "type": "tir",
+     "qui": "HAMADOUCHE Ilyes",
+     "cote": "VIS"
+    },
+    {
+     "t": 2246,
+     "s1": 26,
+     "s2": 23,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 2267,
+     "s1": 26,
+     "s2": 24,
+     "type": "but",
+     "qui": "LAMOUREUX Thimothee",
+     "cote": "VIS"
+    },
+    {
+     "t": 2285,
+     "s1": 27,
+     "s2": 24,
+     "type": "but",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 2309,
+     "s1": 27,
+     "s2": 24,
+     "type": "tir",
+     "qui": "KHAYAT Yassine",
+     "cote": "VIS"
+    },
+    {
+     "t": 2309,
+     "s1": 27,
+     "s2": 24,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 2325,
+     "s1": 27,
+     "s2": 24,
+     "type": "tir",
+     "qui": "JUDALET Gabin",
+     "cote": "VIS"
+    },
+    {
+     "t": 2326,
+     "s1": 27,
+     "s2": 24,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 2328,
+     "s1": 27,
+     "s2": 24,
+     "type": "tempsmort",
+     "qui": "Visiteur",
+     "cote": "VIS"
+    },
+    {
+     "t": 2340,
+     "s1": 27,
+     "s2": 25,
+     "type": "but",
+     "qui": "KHAYAT Yassine",
+     "cote": "VIS"
+    },
+    {
+     "t": 2361,
+     "s1": 27,
+     "s2": 25,
+     "type": "tir",
+     "qui": "KHAYAT Yassine",
+     "cote": "VIS"
+    },
+    {
+     "t": 2362,
+     "s1": 27,
+     "s2": 25,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 2369,
+     "s1": 28,
+     "s2": 25,
+     "type": "but",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 2473,
+     "s1": 28,
+     "s2": 25,
+     "type": "excl2",
+     "qui": "MARTIN Theo",
+     "cote": "REC"
+    },
+    {
+     "t": 2478,
+     "s1": 28,
+     "s2": 25,
+     "type": "tir",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 2479,
+     "s1": 28,
+     "s2": 25,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 2482,
+     "s1": 28,
+     "s2": 26,
+     "type": "but",
+     "qui": "JUDALET Gabin",
+     "cote": "VIS"
+    },
+    {
+     "t": 2517,
+     "s1": 29,
+     "s2": 26,
+     "type": "but",
+     "qui": "HERTEL-ANDRAULT Jules",
+     "cote": "REC"
+    },
+    {
+     "t": 2536,
+     "s1": 29,
+     "s2": 26,
+     "type": "tir",
+     "qui": "DIAKHITE Mokhtar",
+     "cote": "VIS"
+    },
+    {
+     "t": 2550,
+     "s1": 29,
+     "s2": 26,
+     "type": "tir",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 2551,
+     "s1": 29,
+     "s2": 26,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 2557,
+     "s1": 29,
+     "s2": 26,
+     "type": "tir",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 2558,
+     "s1": 29,
+     "s2": 26,
+     "type": "arret",
+     "qui": "SAADI Sofiane",
+     "cote": "VIS"
+    },
+    {
+     "t": 2575,
+     "s1": 29,
+     "s2": 26,
+     "type": "tir",
+     "qui": "JEANJEAN Arthur",
+     "cote": "REC"
+    },
+    {
+     "t": 2576,
+     "s1": 29,
+     "s2": 26,
+     "type": "arret",
+     "qui": "SAADI Sofiane",
+     "cote": "VIS"
+    },
+    {
+     "t": 2585,
+     "s1": 29,
+     "s2": 26,
+     "type": "tir",
+     "qui": "BUSIGNY Jayan",
+     "cote": "VIS"
+    },
+    {
+     "t": 2586,
+     "s1": 29,
+     "s2": 26,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 2612,
+     "s1": 29,
+     "s2": 26,
+     "type": "tir",
+     "qui": "THILL Nicolas",
+     "cote": "REC"
+    },
+    {
+     "t": 2634,
+     "s1": 29,
+     "s2": 26,
+     "type": "tir",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 2635,
+     "s1": 29,
+     "s2": 26,
+     "type": "arret",
+     "qui": "SAADI Sofiane",
+     "cote": "VIS"
+    },
+    {
+     "t": 2714,
+     "s1": 30,
+     "s2": 26,
+     "type": "but",
+     "qui": "DEVRIESE Alister",
+     "cote": "REC"
+    },
+    {
+     "t": 2764,
+     "s1": 30,
+     "s2": 26,
+     "type": "tir",
+     "qui": "JUDALET Gabin",
+     "cote": "VIS"
+    },
+    {
+     "t": 2764,
+     "s1": 30,
+     "s2": 26,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 2809,
+     "s1": 31,
+     "s2": 26,
+     "type": "but",
+     "qui": "MARTIN Theo",
+     "cote": "REC"
+    },
+    {
+     "t": 2811,
+     "s1": 31,
+     "s2": 26,
+     "type": "tempsmort",
+     "qui": "Visiteur",
+     "cote": "VIS"
+    },
+    {
+     "t": 2875,
+     "s1": 31,
+     "s2": 27,
+     "type": "but",
+     "qui": "JUDALET Gabin",
+     "cote": "VIS"
+    },
+    {
+     "t": 2889,
+     "s1": 31,
+     "s2": 27,
+     "type": "tir",
+     "qui": "HERTEL-ANDRAULT Jules",
+     "cote": "REC"
+    },
+    {
+     "t": 2889,
+     "s1": 31,
+     "s2": 27,
+     "type": "arret",
+     "qui": "SAADI Sofiane",
+     "cote": "VIS"
+    },
+    {
+     "t": 2896,
+     "s1": 31,
+     "s2": 27,
+     "type": "tir",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 2897,
+     "s1": 31,
+     "s2": 27,
+     "type": "arret",
+     "qui": "BOYER William",
+     "cote": "REC"
+    },
+    {
+     "t": 2927,
+     "s1": 31,
+     "s2": 28,
+     "type": "but",
+     "qui": "KHAYAT Yassine",
+     "cote": "VIS"
+    },
+    {
+     "t": 2952,
+     "s1": 31,
+     "s2": 28,
+     "type": "excl2",
+     "qui": "KHAYAT Yassine",
+     "cote": "VIS"
+    },
+    {
+     "t": 2965,
+     "s1": 32,
+     "s2": 28,
+     "type": "but7m",
+     "qui": "HERTEL-ANDRAULT Jules",
+     "cote": "REC"
+    },
+    {
+     "t": 2970,
+     "s1": 32,
+     "s2": 29,
+     "type": "but",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    },
+    {
+     "t": 3000,
+     "s1": 32,
+     "s2": 30,
+     "type": "but",
+     "qui": "PROD'HOMME Kenzo",
+     "cote": "VIS"
+    }
+   ],
+   "buteurs": {
+    "JEANJEAN Arthur": 11,
+    "DEVRIESE Alister": 9,
+    "MARTIN Theo": 4,
+    "CAZAOULOU Axel (Né.e CAZAOULOU LAMOUCHE)": 2,
+    "BIDAULT Valentin": 1,
+    "HERTEL-ANDRAULT Jules": 4,
+    "GUILLAUME Hugo": 1
+   },
+   "code": "WAGZBPF",
+   "date": "2026-12-13T14:00:00+01:00",
+   "poule": "U15M DEL 3° / 4° DIV POULE 3",
+   "competition": "U15 MASCULINS",
+   "adversaire": "SQY HB TRAPPES MONTIGNY (U15M3)",
+   "score": [
+    "USC MAISONS-LAFFITTE HB",
+    "SQY HB TRAPPES MONTIGNY (U15M3)"
+   ]
+  },
+  {
    "buts_marques": 35,
    "buts_encaisses": 33,
    "arrets": 18,
