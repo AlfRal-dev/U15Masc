@@ -506,10 +506,10 @@ probs = ('<div class="probbar3">' + prob_seg(p_v, 'pb3-v')
 score_trline = ('<p class="trline"><b>M\u00e9thode :</b> moyenne de 4 mod\u00e8les (Poisson, binomiale n\u00e9gative, '
                 'loi normale sur la marge de buts, Elo) appliqu\u00e9s aux '
                 f'{N_A} feuilles de {esc(ADV_T)}, aux {N_USC} feuilles de l\'USML et aux '
-                f'{_pa["n_poule"]} matchs officiels de la poule, avec pond\u00e9ration par la r\u00e9cence et '
+                f'{_pa["n_off"]} matchs officiels (toutes les phases et la coupe), avec pond\u00e9ration par la r\u00e9cence et '
                 'correction de la force des adversaires.</p>')
 score_note = ('<p class="note">Probabilit\u00e9s statistiques, pas une pr\u00e9vision : \u00e9chantillon r\u00e9duit '
-              f'({N_A} matches pour {esc(ADV_T)}, {N_USC} pour l\'USML, {_pa["n_poule"]} matchs de poule), '
+              f'({N_A} matches pour {esc(ADV_T)}, {N_USC} pour l\'USML, {_pa["n_off"]} matchs officiels), '
               'avantage du terrain non estimable, feuilles m\u00ealant '
               f'{comp_kw(USC_SHEETS + ADV_SHEETS)}.</p>')
 lam_u, lam_a, sig = _pa['lam_u'], _pa['lam_a'], _pa['sig']

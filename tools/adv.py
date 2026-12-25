@@ -40,37 +40,64 @@ def _scored(s_me, s_opp):
     except (TypeError, ValueError):
         return False
 
+def _cand_add(cands, r):
+    """Ajoute la rencontre `r` à `cands` si elle concerne l'USC (dédupliquée
+    par identifiant de rencontre + poule)."""
+    e1 = (r.get('equipe1Libelle') or '').strip()
+    e2 = (r.get('equipe2Libelle') or '').strip()
+    if USC_RE.search(e1) and not USC_RE.search(e2):
+        opp, s_me, s_opp = e2, r.get('equipe1Score'), r.get('equipe2Score')
+    elif USC_RE.search(e2) and not USC_RE.search(e1):
+        opp, s_me, s_opp = e1, r.get('equipe2Score'), r.get('equipe1Score')
+    else:
+        return
+    if not opp:
+        return
+    key = (str(r.get('ext_rencontreId') or r.get('id') or ''),
+           str(r.get('ext_pouleId') or r.get('pouleId') or ''))
+    cands.setdefault(key, {'opp': opp, 's_me': s_me, 's_opp': s_opp,
+                           'date': r.get('date') or '9999'})
+
 def next_opponent(dd=None):
     """Libellé exact du prochain adversaire de l'USC (1er match sans score,
-    par date croissante). À défaut de match à venir publié, adversaire du
-    dernier match USC joué (par date décroissante). None si indéterminable."""
-    path = os.path.join(dd or DD, 'rencontres.json')
-    if not os.path.exists(path):
-        return None
-    try:
-        ren = json.load(open(path))
-    except Exception:
-        return None
+    par date croissante). Sources fusionnées : rencontres.json (poules suivies)
+    ET history.json (toutes les phases et la coupe, y compris les nouvelles
+    poules publiées après coup) — pour ne rater aucun match à venir.
+    À défaut de match à venir publié, adversaire du dernier match USC joué
+    (par date décroissante). None si indéterminable."""
+    dd = dd or DD
+    cands = {}
+    path = os.path.join(dd, 'rencontres.json')
+    if os.path.exists(path):
+        try:
+            for r in json.load(open(path)):
+                _cand_add(cands, r)
+        except Exception:
+            pass
+    path = os.path.join(dd, 'history.json')
+    if os.path.exists(path):
+        try:
+            for ms in json.load(open(path)).values():
+                for r in ms:
+                    _cand_add(cands, r)
+        except Exception:
+            pass
     future, played = [], []
-    for r in ren:
-        e1 = (r.get('equipe1Libelle') or '').strip()
-        e2 = (r.get('equipe2Libelle') or '').strip()
-        if USC_RE.search(e1) and not USC_RE.search(e2):
-            opp, s_me, s_opp = e2, r.get('equipe1Score'), r.get('equipe2Score')
-        elif USC_RE.search(e2) and not USC_RE.search(e1):
-            opp, s_me, s_opp = e1, r.get('equipe2Score'), r.get('equipe1Score')
-        else:
-            continue
-        if not opp:
-            continue
-        date = r.get('date') or '9999'
+    for c in cands.values():
+        s_me, s_opp = c['s_me'], c['s_opp']
         if _scored(s_me, s_opp):
-            played.append((date, opp))
+            played.append((c['date'], c['opp']))
+        elif s_me in (None, '') or s_opp in (None, '') \
+                or (str(s_me) == '0' and str(s_opp) == '0'):
+            # pas de score connu : match à venir (les statuts PE/FO sont
+            # considérés comme joués)
+            future.append((c['date'], c['opp']))
         else:
-            future.append((date, opp))
+            played.append((c['date'], c['opp']))
     if future:
         return sorted(future)[0][1]
-    return max(played)[1] if played else None
+    dated = [p for p in played if p[0] != '9999'] or played
+    return max(dated)[1] if dated else None
 
 
 def split_suffix(label):

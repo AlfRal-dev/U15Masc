@@ -90,14 +90,21 @@ for c in COMPS:
         if found:
             print(f"  poule {pid} ({phase_lib} / {sel_poule}): " + ', '.join(t['nom'] for t,_ in found))
             allr = {}
-            for j in range(1, 9):
+            vides = 0
+            for j in range(1, 15):
                 try:
                     m = block('competitions---rencontre-list', {**base, 'ext_poule_id': pid, 'numero_journee': str(j)})
                 except Exception:
                     break
                 ren = m.get('rencontres') or []
                 if not ren:
-                    break
+                    # 2 journees vides consecutives = fin de la poule ; 1 seule
+                    # vide = trou de publication (journées non datées encore)
+                    vides += 1
+                    if vides >= 2:
+                        break
+                    continue
+                vides = 0
                 for r in ren:
                     allr[str(r['id'])] = r
                 time.sleep(0.15)

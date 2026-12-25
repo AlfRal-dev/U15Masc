@@ -6,7 +6,7 @@ Modèles :
   1. Poisson, équipes indépendantes
   2. Binomiale négative, équipes indépendantes (dispersion estimée des données)
   3. Loi normale sur la marge de buts (nul = marge arrondie à 0)
-  4. Elo sur les matchs officiels de la poule (provisoire : très peu de matchs)
+  4. Elo sur tous les matchs officiels connus (toutes les phases et la coupe)
 
 Entrées : feuilles FDME (fdm_stats.json) et matchs officiels FFHB (history.json).
 Importé par build.py ; exécutable seul pour afficher calculs et résultats :
@@ -32,7 +32,6 @@ GAMMA = 0.25      # correction « force des adversaires » (un quart de l'écart
 K_ELO = 32.0
 ELO_INIT = 1500.0
 HFA = 0.0         # avantage du terrain (buts) : non estimable -> 0
-POULE_ID = '199625'
 FLOOR_SD = 2.0
 NB_MAX = 99       # borne de la convolution binomiale négative
 PO_MAX = 60       # borne de la convolution Poisson
@@ -285,20 +284,19 @@ def backtest(usc_sheets, adv_sheets, history, usc_pred, adv_pred, teams_meta):
                 'Binomiale négative': probs_nb(lam_T, lam_O, r),
                 'Marge normale': probs_normal(lam_T - lam_O, sig),
             }
-            # Elo : uniquement si le match testé est un match officiel de la poule
+            # Elo : uniquement si le match testé est un match officiel connu
             m_test = next((t for t in pool_full
-                           if t[0] == d and t[5] == POULE_ID and
+                           if t[0] == d and
                            ((team_pred(t[1]) and same_team(t[2], opp_lbl)) or
                             (team_pred(t[2]) and same_team(t[1], opp_lbl)))), None)
             if m_test is not None:
-                pm_ = [t for t in pool_b if t[5] == POULE_ID]
-                if pm_:
-                    R, _ = elo_run(pm_)
+                if pool_b:
+                    R, _ = elo_run(pool_b)
                     Rt = next((R[k] for k in R if team_pred(k)), ELO_INIT)
                     Ro = next((R[k] for k in R if norm(k) == opp_lbl), None)
                     if Ro is not None:
-                        draws = sum(1 for t in pm_ if t[3] == t[4])
-                        delta = draws / len(pm_)
+                        draws = sum(1 for t in pool_b if t[3] == t[4])
+                        delta = draws / len(pool_b)
                         hfa = HFA if team_pred(m_test[1]) else -HFA
                         E = 1.0 / (1.0 + 10 ** (-((Rt - Ro + hfa) / 400.0)))
                         preds['Elo'] = (E * (1 - delta), delta, (1 - E) * (1 - delta))
@@ -342,11 +340,12 @@ def compute(usc_sheets, adv_sheets, history, usc_pred, adv_pred,
     m2 = probs_nb(lam_u, lam_a, r_nb)
     m3 = probs_normal(lam_u - lam_a, sig)
 
-    # Elo : matchs officiels de la poule (tous), delta = taux de nul observé
-    poule = sorted(t for t in pool_all if t[5] == POULE_ID)
-    R, _ = elo_run(poule)
-    draws = sum(1 for t in poule if t[3] == t[4])
-    delta = draws / len(poule) if poule else 0.0
+    # Elo : tous les matchs officiels connus (toutes phases + coupe),
+    # delta = taux de nul observé sur cet ensemble
+    officiels = sorted(pool_all)
+    R, _ = elo_run(officiels)
+    draws = sum(1 for t in officiels if t[3] == t[4])
+    delta = draws / len(officiels) if officiels else 0.0
     Ru = next((R[k] for k in R if usc_pred(k)), None)
     Ra = next((R[k] for k in R if adv_pred(k) and '(u15m1)' not in k.lower()), ELO_INIT)
     E_usml = 1.0 / (1.0 + 10 ** (-((Ru - Ra - HFA) / 400.0)))  # USML à l'extérieur
@@ -363,8 +362,8 @@ def compute(usc_sheets, adv_sheets, history, usc_pred, adv_pred,
     return {'models': models, 'avg': avg, 'range': rng, 'backtest': bt,
             'params': {'lam_u': lam_u, 'lam_a': lam_a, 'sig': sig, 'r_nb': r_nb,
                        'ratings': R, 'delta': delta, 'E_usml': E_usml,
-                       'n_poule': len(poule), 'Fu': Fu, 'Fa': Fa,
-                       'pool': pool_all, 'poule': poule}}
+                       'n_off': len(officiels), 'Fu': Fu, 'Fa': Fa,
+                       'pool': pool_all, 'officiels': officiels}}
 
 
 # --------------------------------------------------------------------- main
@@ -393,14 +392,14 @@ def main():
         print(f"  {s['date'][:10]} {s['adversaire'][:38]:38s} {s['buts_marques']:2d}-{s['buts_encaisses']:2d}"
               f"  w={w:.2f} q_adv={q:+.1f}")
     print(f"\npool de matchs officiels connus : {len(pa['pool'])}")
-    print(f"matchs de la poule (Elo) : {pa['n_poule']}  (nuls observés -> delta = {pa['delta']:.3f})")
+    print(f"matchs officiels (Elo) : {pa['n_off']}  (nuls observés -> delta = {pa['delta']:.3f})")
     print('\n=== PARAMÈTRES ===')
     print(f"lambda USML = {pa['lam_u']:.2f} buts   [moy. att USML {pa['Fu']['lam_att']:.2f} / déf {adv_t} {pa['Fa']['lam_def']:.2f}]")
     print(f"lambda {adv_t} = {pa['lam_a']:.2f} buts   [moy. att {adv_t} {pa['Fa']['lam_att']:.2f} / déf USML {pa['Fu']['lam_def']:.2f}]")
     print(f"marge attendue D = {pa['lam_u']-pa['lam_a']:+.2f}   sigma = {pa['sig']:.2f}")
     print(f"dispersion r (binomiale négative) = {pa['r_nb']}")
     print(f"q_next ({adv_t} vu depuis les feuilles USML) = {pa['Fu']['q_next']:+.1f}   q_next (USML vu depuis les feuilles {adv_t}) = {pa['Fa']['q_next']:+.1f}")
-    print('ratings Elo (poule, K=32, départ 1500, terrain 0) :')
+    print('ratings Elo (matchs officiels, K=32, départ 1500, terrain 0) :')
     for k, v in sorted(pa['ratings'].items(), key=lambda kv: -kv[1]):
         print(f"  {v:7.1f}  {k}")
     print(f"E_usml (Elo, attendu) = {pa['E_usml']:.3f}")
