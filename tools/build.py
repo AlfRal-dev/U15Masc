@@ -208,7 +208,7 @@ for team, ms in history.items():
         except (TypeError, ValueError):
             dp = (dp[0], dp[1], None, None)
         usc_hist.append({'r': r, 'dp': dp})
-        if not played(r) and r.get('date','9999') >= '2026-11-01':
+        if not played(r) and (r.get('date') or '9999') >= '2026-11-01':
             next_items.append((r['date'], 'COUPE' if 'COUPE' in r.get('competition','').upper() else 'CHAMPIONNAT', advn, dom, r))
 for team, ms in history.items():
     for r in sorted(ms, key=lambda x: x.get('date') or '9999'):
@@ -239,7 +239,7 @@ usc_hist.sort(key=lambda it: it['r'].get('date') or '9999')
 opp_hist.sort(key=lambda it: it['r'].get('date') or '9999')
 usc_five = [it for it in usc_hist if played(it['r']) and not nd(it['r'])][-5:][::-1]
 opp_five = [it for it in opp_hist if played(it['r']) and not nd(it['r'])][-5:][::-1]
-next_items.sort(key=lambda x: x[0])
+next_items.sort(key=lambda x: x[0] or '9999')
 
 # ----------------------------------------------------- statistiques FDME agg
 fdm_path = os.path.join(DD, 'fdm_stats.json')

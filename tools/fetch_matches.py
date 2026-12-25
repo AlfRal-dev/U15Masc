@@ -24,18 +24,22 @@ def block(name, params):
     raw = base64.b64decode(data)
     return json.loads(bytes(b ^ ord(key[i % len(key)]) for i, b in enumerate(raw)).decode())
 
-base = {'ext_saison_id':'22','url_competition_type':'departemental','url_competition':'u15-masculins-32350','ext_poule_id':'199625'}
+# Poules a agréger : phase 5 (DEL 3°/4° div poule 3, matchs joues) + phase 6
+# (championnat departemental 3e division, calendrier a venir).
+POULES = ['199625', '203884']
 all_ren = {}
-for j in range(1, 8):
-    try:
-        m = block('competitions---rencontre-list', {**base, 'numero_journee': str(j)})
-        ren = m.get('rencontres') or []
-        for r in ren:
-            all_ren[str(r['id'])] = r
-        print(f'journee {j}: {len(ren)} matches')
-    except Exception as e:
-        print(f'journee {j} FAIL: {e}')
-    time.sleep(0.3)
+for poule in POULES:
+    base = {'ext_saison_id':'22','url_competition_type':'departemental','url_competition':'u15-masculins-32350','ext_poule_id':poule}
+    for j in range(1, 11):
+        try:
+            m = block('competitions---rencontre-list', {**base, 'numero_journee': str(j)})
+            ren = m.get('rencontres') or []
+            for r in ren:
+                all_ren[str(r['id'])] = r
+            print(f'poule {poule} journee {j}: {len(ren)} matches')
+        except Exception as e:
+            print(f'poule {poule} journee {j} FAIL: {e}')
+        time.sleep(0.3)
 
 json.dump(sorted(all_ren.values(), key=lambda r: (r.get('journeeNumero') or '99', r.get('date') or '')), open(os.path.join(os.path.dirname(__file__), 'data', 'rencontres.json'), 'w'), ensure_ascii=False, indent=1)
 print('total unique matches:', len(all_ren))

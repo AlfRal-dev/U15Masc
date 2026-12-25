@@ -130,7 +130,15 @@
     "ext_phaseId": "114665",
     "competitionId": "30813",
     "libelle": "U15 MASCULINS PHASE 5 : DELAYAGE DEPARTEMENTAL 1ERE A 6EME DIVISION",
-    "dateDernierUpdateEnfants": "2026-12-16 20:46:04.000",
+    "dateDernierUpdateEnfants": "2026-12-22 14:51:44.000",
+    "classement": "1"
+   },
+   {
+    "id": "90336",
+    "ext_phaseId": "116463",
+    "competitionId": "30813",
+    "libelle": "U15 MASCULINS PHASE 6 : CHAMPIONNAT DEPARTEMENTAL 1ERE A 6EME DIVISION (RENCONTRES MULTIPLES)",
+    "dateDernierUpdateEnfants": "2026-12-24 18:53:00.000",
     "classement": "1"
    }
   ],
@@ -411,7 +419,7 @@
     "phaseId": "89074",
     "libelle": "U15M DEL 3° / 4° DIV POULE 4",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-11-07\",\"date_fin\":\"2026-11-08\"},{\"journee_numero\":2,\"date_debut\":\"2026-11-14\",\"date_fin\":\"2026-11-15\"},{\"journee_numero\":3,\"date_debut\":\"2026-11-28\",\"date_fin\":\"2026-11-29\"},{\"journee_numero\":4,\"date_debut\":\"2026-12-05\",\"date_fin\":\"2026-12-06\"},{\"journee_numero\":5,\"date_debut\":\"2026-12-12\",\"date_fin\":\"2026-12-13\"}]",
-    "dateDernierUpdateEnfants": "2026-12-13 09:31:34.000",
+    "dateDernierUpdateEnfants": "2026-12-22 14:51:44.000",
     "phase_competitionId": "30813"
    },
    {
@@ -430,6 +438,60 @@
     "libelle": "U15M DEL 5° / 6° DIV POULE 6",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2026-11-07\",\"date_fin\":\"2026-11-08\"},{\"journee_numero\":2,\"date_debut\":\"2026-11-14\",\"date_fin\":\"2026-11-15\"},{\"journee_numero\":3,\"date_debut\":\"2026-11-28\",\"date_fin\":\"2026-11-29\"},{\"journee_numero\":4,\"date_debut\":\"2026-12-05\",\"date_fin\":\"2026-12-06\"},{\"journee_numero\":5,\"date_debut\":\"2026-12-12\",\"date_fin\":\"2026-12-13\"}]",
     "dateDernierUpdateEnfants": "2026-12-13 15:17:09.000",
+    "phase_competitionId": "30813"
+   },
+   {
+    "id": "251958",
+    "ext_pouleId": "203866",
+    "phaseId": "90336",
+    "libelle": "U15M 1ERE DIVISION",
+    "journees": "[{\"journee_numero\":1,\"date_debut\":\"2027-01-16\",\"date_fin\":\"2027-01-17\"},{\"journee_numero\":2,\"date_debut\":\"2027-01-30\",\"date_fin\":\"2027-01-31\"},{\"journee_numero\":3,\"date_debut\":\"2027-02-27\",\"date_fin\":\"2027-02-28\"},{\"journee_numero\":4,\"date_debut\":\"2027-03-06\",\"date_fin\":\"2027-03-07\"},{\"journee_numero\":5,\"date_debut\":\"2027-03-20\",\"date_fin\":\"2027-03-21\"},{\"journee_numero\":6,\"date_debut\":\"2027-04-24\",\"date_fin\":\"2027-04-25\"},{\"journee_numero\":7,\"date_debut\":\"2027-05-01\",\"date_fin\":\"2027-05-02\"},{\"journee_numero\":8,\"date_debut\":\"2027-05-22\",\"date_fin\":\"2027-05-23\"},{\"journee_numero\":9,\"date_debut\":\"2027-05-29\",\"date_fin\":\"2027-05-30\"},{\"journee_numero\":10,\"date_debut\":\"2027-06-05\",\"date_fin\":\"2027-06-06\"}]",
+    "dateDernierUpdateEnfants": "2026-12-24 14:21:44.000",
+    "phase_competitionId": "30813"
+   },
+   {
+    "id": "251959",
+    "ext_pouleId": "203881",
+    "phaseId": "90336",
+    "libelle": "U15M 2EME DIVISION",
+    "journees": "[{\"journee_numero\":1,\"date_debut\":\"2027-01-16\",\"date_fin\":\"2027-01-17\"},{\"journee_numero\":2,\"date_debut\":\"2027-01-30\",\"date_fin\":\"2027-01-31\"},{\"journee_numero\":3,\"date_debut\":\"2027-02-27\",\"date_fin\":\"2027-02-28\"},{\"journee_numero\":4,\"date_debut\":\"2027-03-06\",\"date_fin\":\"2027-03-07\"},{\"journee_numero\":5,\"date_debut\":\"2027-03-20\",\"date_fin\":\"2027-03-21\"},{\"journee_numero\":6,\"date_debut\":\"2027-04-24\",\"date_fin\":\"2027-04-25\"},{\"journee_numero\":7,\"date_debut\":\"2027-05-01\",\"date_fin\":\"2027-05-02\"},{\"journee_numero\":8,\"date_debut\":\"2027-05-22\",\"date_fin\":\"2027-05-23\"},{\"journee_numero\":9,\"date_debut\":\"2027-05-29\",\"date_fin\":\"2027-05-30\"},{\"journee_numero\":10,\"date_debut\":\"2027-06-05\",\"date_fin\":\"2027-06-06\"}]",
+    "dateDernierUpdateEnfants": "2026-12-24 17:56:28.000",
+    "phase_competitionId": "30813"
+   },
+   {
+    "id": "251960",
+    "ext_pouleId": "203884",
+    "phaseId": "90336",
+    "libelle": "U15M 3EME DIVISION",
+    "journees": "[{\"journee_numero\":1,\"date_debut\":\"2027-01-16\",\"date_fin\":\"2027-01-17\"},{\"journee_numero\":2,\"date_debut\":\"2027-01-30\",\"date_fin\":\"2027-01-31\"},{\"journee_numero\":3,\"date_debut\":\"2027-02-27\",\"date_fin\":\"2027-02-28\"},{\"journee_numero\":4,\"date_debut\":\"2027-03-06\",\"date_fin\":\"2027-03-07\"},{\"journee_numero\":5,\"date_debut\":\"2027-03-20\",\"date_fin\":\"2027-03-21\"},{\"journee_numero\":6,\"date_debut\":\"2027-04-24\",\"date_fin\":\"2027-04-25\"},{\"journee_numero\":7,\"date_debut\":\"2027-05-01\",\"date_fin\":\"2027-05-02\"},{\"journee_numero\":8,\"date_debut\":\"2027-05-22\",\"date_fin\":\"2027-05-23\"},{\"journee_numero\":9,\"date_debut\":\"2027-05-29\",\"date_fin\":\"2027-05-30\"},{\"journee_numero\":10,\"date_debut\":\"2027-06-05\",\"date_fin\":\"2027-06-06\"}]",
+    "dateDernierUpdateEnfants": "2026-12-24 18:53:00.000",
+    "phase_competitionId": "30813"
+   },
+   {
+    "id": "251961",
+    "ext_pouleId": "203895",
+    "phaseId": "90336",
+    "libelle": "U15M 4EME DIVISION",
+    "journees": "[{\"journee_numero\":1,\"date_debut\":\"2027-01-16\",\"date_fin\":\"2027-01-17\"},{\"journee_numero\":2,\"date_debut\":\"2027-01-30\",\"date_fin\":\"2027-01-31\"},{\"journee_numero\":3,\"date_debut\":\"2027-02-27\",\"date_fin\":\"2027-02-28\"},{\"journee_numero\":4,\"date_debut\":\"2027-03-06\",\"date_fin\":\"2027-03-07\"},{\"journee_numero\":5,\"date_debut\":\"2027-03-20\",\"date_fin\":\"2027-03-21\"},{\"journee_numero\":6,\"date_debut\":\"2027-04-24\",\"date_fin\":\"2027-04-25\"},{\"journee_numero\":7,\"date_debut\":\"2027-05-01\",\"date_fin\":\"2027-05-02\"},{\"journee_numero\":8,\"date_debut\":\"2027-05-22\",\"date_fin\":\"2027-05-23\"},{\"journee_numero\":9,\"date_debut\":\"2027-05-29\",\"date_fin\":\"2027-05-30\"},{\"journee_numero\":10,\"date_debut\":\"2027-06-05\",\"date_fin\":\"2027-06-06\"}]",
+    "dateDernierUpdateEnfants": "2026-12-23 22:31:03.000",
+    "phase_competitionId": "30813"
+   },
+   {
+    "id": "251962",
+    "ext_pouleId": "203898",
+    "phaseId": "90336",
+    "libelle": "U15M 5EME DIVISION",
+    "journees": "[{\"journee_numero\":1,\"date_debut\":\"2027-01-16\",\"date_fin\":\"2027-01-17\"},{\"journee_numero\":2,\"date_debut\":\"2027-01-30\",\"date_fin\":\"2027-01-31\"},{\"journee_numero\":3,\"date_debut\":\"2027-02-27\",\"date_fin\":\"2027-02-28\"},{\"journee_numero\":4,\"date_debut\":\"2027-03-06\",\"date_fin\":\"2027-03-07\"},{\"journee_numero\":5,\"date_debut\":\"2027-03-20\",\"date_fin\":\"2027-03-21\"},{\"journee_numero\":6,\"date_debut\":\"2027-04-24\",\"date_fin\":\"2027-04-25\"},{\"journee_numero\":7,\"date_debut\":\"2027-05-01\",\"date_fin\":\"2027-05-02\"},{\"journee_numero\":8,\"date_debut\":\"2027-05-22\",\"date_fin\":\"2027-05-23\"},{\"journee_numero\":9,\"date_debut\":\"2027-05-29\",\"date_fin\":\"2027-05-30\"},{\"journee_numero\":10,\"date_debut\":\"2027-06-05\",\"date_fin\":\"2027-06-06\"}]",
+    "dateDernierUpdateEnfants": "2026-12-24 08:38:42.000",
+    "phase_competitionId": "30813"
+   },
+   {
+    "id": "251963",
+    "ext_pouleId": "203899",
+    "phaseId": "90336",
+    "libelle": "U15M 6EME DIVISION",
+    "journees": "[{\"journee_numero\":1,\"date_debut\":\"2027-01-16\",\"date_fin\":\"2027-01-17\"},{\"journee_numero\":2,\"date_debut\":\"2027-01-30\",\"date_fin\":\"2027-01-31\"},{\"journee_numero\":3,\"date_debut\":\"2027-02-27\",\"date_fin\":\"2027-02-28\"},{\"journee_numero\":4,\"date_debut\":\"2027-03-06\",\"date_fin\":\"2027-03-07\"},{\"journee_numero\":5,\"date_debut\":\"2027-03-20\",\"date_fin\":\"2027-03-21\"},{\"journee_numero\":6,\"date_debut\":\"2027-04-24\",\"date_fin\":\"2027-04-25\"},{\"journee_numero\":7,\"date_debut\":\"2027-05-01\",\"date_fin\":\"2027-05-02\"},{\"journee_numero\":8,\"date_debut\":\"2027-05-22\",\"date_fin\":\"2027-05-23\"},{\"journee_numero\":9,\"date_debut\":\"2027-05-29\",\"date_fin\":\"2027-05-30\"},{\"journee_numero\":10,\"date_debut\":\"2027-06-05\",\"date_fin\":\"2027-06-06\"}]",
+    "dateDernierUpdateEnfants": "2026-12-23 21:42:10.000",
     "phase_competitionId": "30813"
    }
   ]
