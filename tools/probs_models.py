@@ -244,9 +244,17 @@ def backtest(usc_sheets, adv_sheets, history, usc_pred, adv_pred, teams_meta):
     out = {m: {'b': 0.0, 'll': 0.0, 'n': 0, 'skip': 0} for m in
            ('Poisson', 'Binomiale négative', 'Marge normale', 'Elo', 'Moyenne')}
     pool_full = build_pool(history)
+    tested = set()
     for team_name, sheets, team_pred, opp_pred in teams_meta:
         for i in range(COLD, len(sheets)):
             s = sheets[i]
+            # une feuille de confrontation directe existe des deux côtés :
+            # elle n'est testée qu'une seule fois (code de feuille unique)
+            code = s.get('code')
+            if code:
+                if code in tested:
+                    continue
+                tested.add(code)
             d = (s.get('date') or '9999')[:10]
             pool_b = build_pool(history, before=d)
             if not pool_b:

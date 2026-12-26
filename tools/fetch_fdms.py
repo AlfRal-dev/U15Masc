@@ -251,17 +251,25 @@ for code, side in sorted(codes.items()):
         label = next((c for c in cands if ADV_FDM_RE.search(c)), cands[0] if cands else None)
     if label not in both:
         print(code, 'équipe non trouvée sur la feuille:', both); continue
-    stats = compute(st, label)
-    assert sum(stats['buteurs'].values()) == stats['buts_marques'], \
-        f'{code}: buteurs {sum(stats["buteurs"].values())} != buts {stats["buts_marques"]}'
-    stats.update({'code': code, 'date': mm.get('date'), 'poule': mm.get('poule'),
-                  'competition': mm.get('competition'),
-                  'adversaire': st['visiteur'] if st['recevant'] == label else st['recevant'],
-                  'score': [st['recevant'], st['visiteur']]})
-    result[side].append(stats)
-    print(code, stats['buts_marques'], stats['buts_encaisses'],
-          'arrêts', stats['arrets'], '2\'', stats['deux_reçues'], '/', stats['deux_donnees'],
-          'sup', stats['buts_sup_num'], 'inf', stats['buts_inf_num'])
+    # une confrontation directe USC vs adversaire courant alimente les deux
+    # équipes : c'est un match de l'USC autant qu'un match de l'adversaire
+    cibles = [(side, label)]
+    if USC_RE.search(label or ''):
+        other = next((c for c in both if c != label), None)
+        if other and ADV_FDM_RE.search(other):
+            cibles.append(('ADV', other))
+    for sd, lab in cibles:
+        stats = compute(st, lab)
+        assert sum(stats['buteurs'].values()) == stats['buts_marques'], \
+            f'{code}: buteurs {sum(stats["buteurs"].values())} != buts {stats["buts_marques"]}'
+        stats.update({'code': code, 'date': mm.get('date'), 'poule': mm.get('poule'),
+                      'competition': mm.get('competition'),
+                      'adversaire': st['visiteur'] if st['recevant'] == lab else st['recevant'],
+                      'score': [st['recevant'], st['visiteur']]})
+        result[sd].append(stats)
+        print(code, sd, stats['buts_marques'], stats['buts_encaisses'],
+              'arrêts', stats['arrets'], '2\'', stats['deux_reçues'], '/', stats['deux_donnees'],
+              'sup', stats['buts_sup_num'], 'inf', stats['buts_inf_num'])
 
 json.dump(result, open(os.path.join(DD, 'fdm_stats.json'), 'w'), ensure_ascii=False, indent=1)
 print('feuilles USC:', len(result['USC']), '/', adv.pretty(ADV_NOM)[0] + ':', len(result['ADV']))

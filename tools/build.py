@@ -238,7 +238,13 @@ for team, ms in history.items():
 usc_hist.sort(key=lambda it: it['r'].get('date') or '9999')
 opp_hist.sort(key=lambda it: it['r'].get('date') or '9999')
 usc_five = [it for it in usc_hist if played(it['r']) and not nd(it['r'])][-5:][::-1]
-opp_five = [it for it in opp_hist if played(it['r']) and not nd(it['r'])][-5:][::-1]
+# la forme de l'adversaire inclut aussi les confrontations directes (comme
+# celle de l'USC) : le dernier match joué doit toujours apparaître, avec la
+# perspective retournée (le match est alors vu du côté de l'adversaire)
+directs = [dict(r=it['r'], dp=(not it['dp'][0], it['dp'][1], it['dp'][3], it['dp'][2]))
+           for it in usc_hist if ADV_RE.search(it['dp'][1] or '')]
+opp_forme = sorted(opp_hist + directs, key=lambda it: it['r'].get('date') or '9999')
+opp_five = [it for it in opp_forme if played(it['r']) and not nd(it['r'])][-5:][::-1]
 next_items.sort(key=lambda x: x[0] or '9999')
 
 # ----------------------------------------------------- statistiques FDME agg
