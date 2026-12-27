@@ -27,32 +27,26 @@ def block(name, params):
     dec = bytes(b ^ ord(key[i % len(key)]) for i, b in enumerate(raw))
     return json.loads(dec.decode('utf-8'))
 
-params = {
-    'ext_saison_id': '22',
-    'url_competition_type': 'departemental',
-    'url_competition': 'u15-masculins-32350',
-    'ext_poule_id': '199625',
-}
-out = {}
-for name in ['competitions---poule-selector', 'competitions---rencontre-list', 'competitions---mini-classement-or-ads']:
-    try:
-        out[name] = block(name, params)
-        print(name, 'OK')
-    except Exception as e:
-        print(name, 'FAIL:', e)
-        out[name] = None
-with open(os.path.join(os.path.dirname(__file__), 'data', 'blocks.json'), 'w') as f:
-    json.dump(out, f, ensure_ascii=False, indent=1)
-
-# classement de la poule du prochain adversaire (3°/4° div, equipe 2 de HB Boucle de Seine 78)
-params_adv = {**params, 'ext_poule_id': '199625'}
-out_adv = {}
-for name in ['competitions---poule-selector', 'competitions---mini-classement-or-ads']:
-    try:
-        out_adv[name] = block(name, params_adv)
-        print(name, '(adv) OK')
-    except Exception as e:
-        print(name, '(adv) FAIL:', e)
-        out_adv[name] = None
-with open(os.path.join(os.path.dirname(__file__), 'data', 'blocks_adv.json'), 'w') as f:
-    json.dump(out_adv, f, ensure_ascii=False, indent=1)
+# Poules suivies : classement courant (championnat en cours) + phase precedente
+# (conserves comme repli tant que le classement courant n'est pas publie).
+POULES = [
+    ('203884', 'blocks.json'),       # 3e division (phase 6) : poule courante
+    ('199625', 'blocks_prev.json'),  # 3 deg / 4 deg div (phase 5) : phase precedente
+]
+for poule, fname in POULES:
+    params = {
+        'ext_saison_id': '22',
+        'url_competition_type': 'departemental',
+        'url_competition': 'u15-masculins-32350',
+        'ext_poule_id': poule,
+    }
+    out = {}
+    for name in ['competitions---poule-selector', 'competitions---rencontre-list', 'competitions---mini-classement-or-ads']:
+        try:
+            out[name] = block(name, params)
+            print(name, f'({poule}) OK')
+        except Exception as e:
+            print(name, f'({poule}) FAIL:', e)
+            out[name] = None
+    with open(os.path.join(os.path.dirname(__file__), 'data', fname), 'w') as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)

@@ -124,18 +124,30 @@ def nd(r):
     return played(r) and str(r['equipe1Score']) == '0' and str(r['equipe2Score']) == '0'
 
 # ---------------------------------------------------------------- classements
-classements = sorted(data['competitions---mini-classement-or-ads']['classements'],
-                     key=lambda c: int(c['place']))
-stand_usc = next(c for c in classements if str(c['equipeId']) == TEAM_ID)
+def load_classements(fname):
+    p = os.path.join(DD, fname)
+    if not os.path.exists(p):
+        return []
+    try:
+        d = json.load(open(p))
+    except Exception:
+        return []
+    return (d.get('competitions---mini-classement-or-ads') or {}).get('classements') or []
+
+# classement du championnat en cours (blocks.json) ; s'il n'est pas encore
+# publie par le FFHB (aucune equipe), repli sur la phase precedente
+# (blocks_prev.json), clairement etiquete comme tel
+cls_cur = sorted(load_classements('blocks.json'), key=lambda c: int(c['place']))
+cls_prev = sorted(load_classements('blocks_prev.json'), key=lambda c: int(c['place']))
+classement_prev = not cls_cur
+classements = cls_cur if not classement_prev else cls_prev
+# l'equipeId de l'USC change d'une phase a l'autre : on la repere d'abord par
+# son libelle, puis, en secours, par l'ID historique
+stand_usc = next((c for c in classements if USC_RE.search(c.get('equipe_libelle', ''))), None) \
+    or next((c for c in classements if str(c['equipeId']) == TEAM_ID), None)
+USC_ROW_ID = str(stand_usc['equipeId']) if stand_usc else TEAM_ID
 
 adv_row = next((c for c in classements if ADV_RE.search(c.get('equipe_libelle',''))), None)
-if adv_row is None:
-    adv_path = os.path.join(DD, 'blocks_adv.json')
-    if os.path.exists(adv_path):
-        adv_data = json.load(open(adv_path))
-        adv_bl = (adv_data.get('competitions---mini-classement-or-ads') or {}).get('classements') or []
-        adv_row = next((c for c in sorted(adv_bl, key=lambda c: int(c['place']))
-                        if ADV_RE.search(c.get('equipe_libelle',''))), None)
 if adv_row is None:
     w = n = l = bp = bc = j = 0
     for r in sorted(history.get(ADV_NOM, []), key=lambda x: x.get('date') or '9999'):
@@ -157,24 +169,35 @@ def rang(p):
 def poule_court(libelle):
     m1 = re.search(r'POULE\s+(\S+)\s*$', libelle or '')
     m2 = re.search(r'DEL (\S.*?) DIV', libelle or '')
+    m3 = re.search(r'U15M\s+(\d+)\w*\s+DIVISION', libelle or '')
     parts = []
     if m2:
         parts.append(m2.group(1) + ' div')
+    if m3:
+        n = int(m3.group(1))
+        parts.append(('1re' if n == 1 else f'{n}e') + ' division')
     if m1:
         parts.append('poule ' + m1.group(1))
     return ' · '.join(parts) or (libelle or '')
 
 sel_poule_lib = (data['competitions---poule-selector'].get('selected_poule') or {}).get('libelle','')
-poule_usc_info = poule_court(sel_poule_lib)
+prev_poule_lib = ''
+_pp = os.path.join(DD, 'blocks_prev.json')
+if os.path.exists(_pp):
+    _d = json.load(open(_pp))
+    prev_poule_lib = (_d.get('competitions---poule-selector') or {}).get('selected_poule', {}).get('libelle','')
+poule_usc_info = (poule_court(prev_poule_lib) + ' (phase pr\u00e9c.)') if classement_prev \
+    else poule_court(sel_poule_lib)
+poule_adv_info = poule_usc_info  # l'adversaire joue dans la meme poule
 mdiv = re.search(r'DEL (.*?)\s*DIV', sel_poule_lib or '')
-poule_div = re.sub(r'\s*/\s*', '/', mdiv.group(1)).strip(' .') if mdiv else '3\u00b0/4\u00b0'
+mc3 = re.search(r'U15M\s+(\d+)\w*\s+DIVISION', sel_poule_lib or '')
+if mdiv:
+    poule_div = re.sub(r'\s*/\s*', '/', mdiv.group(1)).strip(' .')
+elif mc3:
+    poule_div = '1re' if int(mc3.group(1)) == 1 else f'{mc3.group(1)}e'
+else:
+    poule_div = '3\u00b0/4\u00b0'
 poule_division = poule_div + ' division'
-adv_path2 = os.path.join(DD, 'blocks_adv.json')
-poule_adv_info = poule_usc_info if adv_row is not None else ''
-if not poule_adv_info and os.path.exists(adv_path2):
-    adata = json.load(open(adv_path2))
-    sp = (adata.get('competitions---poule-selector') or {}).get('selected_poule') or {}
-    poule_adv_info = poule_court(sp.get('libelle',''))
 
 # ------------------------------------------------------------------- history
 def matched_libelle(r):
@@ -1105,15 +1128,29 @@ tr_adv = f"{ADV_LABEL} — {ba} · {wa}"
 # ------------------------------------------------------------- classement/calendrier
 stand_rows = ''
 for c in classements:
-    nous = str(c['equipeId']) == TEAM_ID
+    nous = str(c['equipeId']) == USC_ROW_ID
     adv = bool(ADV_RE.search(c.get('equipe_libelle', '')))
     nnm = 'USML Maisons-Laffitte' if nous else esc(short(c['equipe_libelle']))
     cls = ' class="nous"' if nous else (' class="eux"' if adv else '')
-    d = int(c['diff'])
+    d = int(c.get('diff') or 0)
     stand_rows += (f'<tr{cls}><td>{c["place"]}</td><td class="team {"" if nous else ""}">{nnm}</td>'
                    f'<td>{c["point"]}</td><td>{c["joue"]}</td><td>{c["gagne"]}</td><td>{c["nul"]}</td>'
-                   f'<td>{c["perdu"]}</td><td class="hm">{c["butPlus"]}</td><td class="hm">{c["butMoins"]}</td>'
-                   f'<td>{d:+d}</td></tr>')
+                   f'<td>{c["perdu"]}</td><td class="hm">{c.get("butPlus") or 0}</td>'
+                   f'<td class="hm">{c.get("butMoins") or 0}</td><td>{d:+d}</td></tr>')
+
+# titre et note du classement : on precise quand le classement affiche est
+# celui de la phase precedente (celui du championnat en cours pas encore publie)
+if classement_prev:
+    class_titre = f'Classement de la phase pr\u00e9c\u00e9dente ({poule_court(prev_poule_lib)})'
+    class_note = ('<p class="note">Classement de la ' + esc(poule_court(sel_poule_lib)) +
+                  ' pas encore publi\u00e9 par le FFHB \u2014 celui de la phase pr\u00e9c\u00e9dente est '
+                  'affich\u00e9 en attendant.</p>')
+else:
+    class_titre = f'Classement de la {poule_court(sel_poule_lib)}'
+    class_note = ''
+_poule_id = (data['competitions---poule-selector'].get('selected_poule') or {}).get('ext_pouleId') or '199625'
+poule_url = (f'https://www.ffhandball.fr/competitions/saison-2026-2027-22/departemental/'
+             f'u15-masculins-32350/poule-{_poule_id}/')
 
 # ------------------------------------------------------------------- prochain match
 if next_items:
@@ -1162,6 +1199,9 @@ gen = datetime.date.today().strftime('%d/%m/%Y')
 html = open(os.path.join(HERE, 'template.html')).read()
 html = (html
   .replace('__KPI_USC_RANK__', f"{rang(stand_usc['place'])} \u00b7 {stand_usc['point']} pts \u00b7 {esc(poule_usc_info)}")
+  .replace('__CLASS_TITRE__', esc(class_titre))
+  .replace('__CLASS_NOTE__', class_note)
+  .replace('__POULE_URL__', esc(poule_url))
   .replace('__KPI_ADV_RANK__', f"{rang(adv_row['place'])} \u00b7 {adv_row['point']} pts \u00b7 {esc(poule_adv_info or '3\u00b0/4\u00b0 div')}")
   .replace('__LOGO_USC__', logo_usc)
   .replace('__LOGO_ADV__', logo_adv)
