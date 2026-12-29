@@ -11,6 +11,9 @@ hist_json = os.path.join(DD, 'history.json')
 history = json.load(open(hist_json)) if os.path.exists(hist_json) else {}
 
 TEAM_ID = '1846931'   # USC MAISONS-LAFFITTE HB
+# Competition suivie (config equipe, pas adverse) ; la poule courante est lue
+# dans les donnees (voir poule_url plus bas).
+COMP_URL = 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/departemental/u15-masculins-32350/'
 # Adversaire : détection automatique du prochain match de poule sans score
 # (tools/adv.py, d'après data/rencontres.json) ; libellés dérivés automatiquement.
 import adv
@@ -1148,9 +1151,17 @@ if classement_prev:
 else:
     class_titre = f'Classement de la {poule_court(sel_poule_lib)}'
     class_note = ''
-_poule_id = (data['competitions---poule-selector'].get('selected_poule') or {}).get('ext_pouleId') or '199625'
-poule_url = (f'https://www.ffhandball.fr/competitions/saison-2026-2027-22/departemental/'
-             f'u15-masculins-32350/poule-{_poule_id}/')
+# URL source : competition suivie + poule courante lue dans les donnees
+# (repli : poule de la phase precedente, sinon la competition sans poule).
+_poule_id = (data['competitions---poule-selector'].get('selected_poule') or {}).get('ext_pouleId')
+if not _poule_id:
+    _ppu = os.path.join(DD, 'blocks_prev.json')
+    if os.path.exists(_ppu):
+        try:
+            _poule_id = ((json.load(open(_ppu)).get('competitions---poule-selector') or {}).get('selected_poule') or {}).get('ext_pouleId')
+        except Exception:
+            pass
+poule_url = COMP_URL + (f'poule-{_poule_id}/' if _poule_id else '')
 
 # ------------------------------------------------------------------- prochain match
 if next_items:
