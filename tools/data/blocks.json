@@ -15,7 +15,7 @@
    "phaseId": "90336",
    "libelle": "U15M 3EME DIVISION",
    "journees": "[{\"journee_numero\":1,\"date_debut\":\"2027-01-16\",\"date_fin\":\"2027-01-17\"},{\"journee_numero\":2,\"date_debut\":\"2027-01-30\",\"date_fin\":\"2027-01-31\"},{\"journee_numero\":3,\"date_debut\":\"2027-02-27\",\"date_fin\":\"2027-02-28\"},{\"journee_numero\":4,\"date_debut\":\"2027-03-06\",\"date_fin\":\"2027-03-07\"},{\"journee_numero\":5,\"date_debut\":\"2027-03-20\",\"date_fin\":\"2027-03-21\"},{\"journee_numero\":6,\"date_debut\":\"2027-04-24\",\"date_fin\":\"2027-04-25\"},{\"journee_numero\":7,\"date_debut\":\"2027-05-01\",\"date_fin\":\"2027-05-02\"},{\"journee_numero\":8,\"date_debut\":\"2027-05-22\",\"date_fin\":\"2027-05-23\"},{\"journee_numero\":9,\"date_debut\":\"2027-05-29\",\"date_fin\":\"2027-05-30\"},{\"journee_numero\":10,\"date_debut\":\"2027-06-05\",\"date_fin\":\"2027-06-06\"}]",
-   "dateDernierUpdateEnfants": "2026-12-24 18:53:00.000",
+   "dateDernierUpdateEnfants": "2026-12-30 23:28:28.000",
    "phase_competitionId": "30813"
   },
   "equipe_options": [
@@ -138,7 +138,7 @@
     "ext_phaseId": "116463",
     "competitionId": "30813",
     "libelle": "U15 MASCULINS PHASE 6 : CHAMPIONNAT DEPARTEMENTAL 1ERE A 6EME DIVISION (RENCONTRES MULTIPLES)",
-    "dateDernierUpdateEnfants": "2026-12-29 22:11:03.000",
+    "dateDernierUpdateEnfants": "2026-12-31 10:45:42.000",
     "classement": "1"
    }
   ],
@@ -446,7 +446,7 @@
     "phaseId": "90336",
     "libelle": "U15M 1ERE DIVISION",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2027-01-16\",\"date_fin\":\"2027-01-17\"},{\"journee_numero\":2,\"date_debut\":\"2027-01-30\",\"date_fin\":\"2027-01-31\"},{\"journee_numero\":3,\"date_debut\":\"2027-02-27\",\"date_fin\":\"2027-02-28\"},{\"journee_numero\":4,\"date_debut\":\"2027-03-06\",\"date_fin\":\"2027-03-07\"},{\"journee_numero\":5,\"date_debut\":\"2027-03-20\",\"date_fin\":\"2027-03-21\"},{\"journee_numero\":6,\"date_debut\":\"2027-04-24\",\"date_fin\":\"2027-04-25\"},{\"journee_numero\":7,\"date_debut\":\"2027-05-01\",\"date_fin\":\"2027-05-02\"},{\"journee_numero\":8,\"date_debut\":\"2027-05-22\",\"date_fin\":\"2027-05-23\"},{\"journee_numero\":9,\"date_debut\":\"2027-05-29\",\"date_fin\":\"2027-05-30\"},{\"journee_numero\":10,\"date_debut\":\"2027-06-05\",\"date_fin\":\"2027-06-06\"}]",
-    "dateDernierUpdateEnfants": "2026-12-29 13:44:25.000",
+    "dateDernierUpdateEnfants": "2026-12-30 16:42:15.000",
     "phase_competitionId": "30813"
    },
    {
@@ -464,7 +464,7 @@
     "phaseId": "90336",
     "libelle": "U15M 3EME DIVISION",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2027-01-16\",\"date_fin\":\"2027-01-17\"},{\"journee_numero\":2,\"date_debut\":\"2027-01-30\",\"date_fin\":\"2027-01-31\"},{\"journee_numero\":3,\"date_debut\":\"2027-02-27\",\"date_fin\":\"2027-02-28\"},{\"journee_numero\":4,\"date_debut\":\"2027-03-06\",\"date_fin\":\"2027-03-07\"},{\"journee_numero\":5,\"date_debut\":\"2027-03-20\",\"date_fin\":\"2027-03-21\"},{\"journee_numero\":6,\"date_debut\":\"2027-04-24\",\"date_fin\":\"2027-04-25\"},{\"journee_numero\":7,\"date_debut\":\"2027-05-01\",\"date_fin\":\"2027-05-02\"},{\"journee_numero\":8,\"date_debut\":\"2027-05-22\",\"date_fin\":\"2027-05-23\"},{\"journee_numero\":9,\"date_debut\":\"2027-05-29\",\"date_fin\":\"2027-05-30\"},{\"journee_numero\":10,\"date_debut\":\"2027-06-05\",\"date_fin\":\"2027-06-06\"}]",
-    "dateDernierUpdateEnfants": "2026-12-24 18:53:00.000",
+    "dateDernierUpdateEnfants": "2026-12-30 23:28:28.000",
     "phase_competitionId": "30813"
    },
    {
@@ -482,7 +482,7 @@
     "phaseId": "90336",
     "libelle": "U15M 5EME DIVISION",
     "journees": "[{\"journee_numero\":1,\"date_debut\":\"2027-01-16\",\"date_fin\":\"2027-01-17\"},{\"journee_numero\":2,\"date_debut\":\"2027-01-30\",\"date_fin\":\"2027-01-31\"},{\"journee_numero\":3,\"date_debut\":\"2027-02-27\",\"date_fin\":\"2027-02-28\"},{\"journee_numero\":4,\"date_debut\":\"2027-03-06\",\"date_fin\":\"2027-03-07\"},{\"journee_numero\":5,\"date_debut\":\"2027-03-20\",\"date_fin\":\"2027-03-21\"},{\"journee_numero\":6,\"date_debut\":\"2027-04-24\",\"date_fin\":\"2027-04-25\"},{\"journee_numero\":7,\"date_debut\":\"2027-05-01\",\"date_fin\":\"2027-05-02\"},{\"journee_numero\":8,\"date_debut\":\"2027-05-22\",\"date_fin\":\"2027-05-23\"},{\"journee_numero\":9,\"date_debut\":\"2027-05-29\",\"date_fin\":\"2027-05-30\"},{\"journee_numero\":10,\"date_debut\":\"2027-06-05\",\"date_fin\":\"2027-06-06\"}]",
-    "dateDernierUpdateEnfants": "2026-12-24 08:38:42.000",
+    "dateDernierUpdateEnfants": "2026-12-31 10:45:42.000",
     "phase_competitionId": "30813"
    },
    {
@@ -511,7 +511,7 @@
    "phaseId": "90336",
    "libelle": "U15M 3EME DIVISION",
    "journees": "[{\"journee_numero\":1,\"date_debut\":\"2027-01-16\",\"date_fin\":\"2027-01-17\"},{\"journee_numero\":2,\"date_debut\":\"2027-01-30\",\"date_fin\":\"2027-01-31\"},{\"journee_numero\":3,\"date_debut\":\"2027-02-27\",\"date_fin\":\"2027-02-28\"},{\"journee_numero\":4,\"date_debut\":\"2027-03-06\",\"date_fin\":\"2027-03-07\"},{\"journee_numero\":5,\"date_debut\":\"2027-03-20\",\"date_fin\":\"2027-03-21\"},{\"journee_numero\":6,\"date_debut\":\"2027-04-24\",\"date_fin\":\"2027-04-25\"},{\"journee_numero\":7,\"date_debut\":\"2027-05-01\",\"date_fin\":\"2027-05-02\"},{\"journee_numero\":8,\"date_debut\":\"2027-05-22\",\"date_fin\":\"2027-05-23\"},{\"journee_numero\":9,\"date_debut\":\"2027-05-29\",\"date_fin\":\"2027-05-30\"},{\"journee_numero\":10,\"date_debut\":\"2027-06-05\",\"date_fin\":\"2027-06-06\"}]",
-   "dateDernierUpdateEnfants": "2026-12-24 18:53:00.000"
+   "dateDernierUpdateEnfants": "2026-12-30 23:28:28.000"
   },
   "selected_numero_journee": "1",
   "rencontres": [
@@ -553,9 +553,9 @@
     "equipe2Score": null,
     "equipe1ScoreMT": null,
     "equipe2ScoreMT": null,
-    "date": null,
+    "date": "2027-01-16T15:45:00+01:00",
     "fdmCode": "WAHDIRH",
-    "equipementId": null,
+    "equipementId": "6079",
     "arbitre1": null,
     "arbitre1Id": null,
     "arbitre2": null,
